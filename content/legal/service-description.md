@@ -24,7 +24,7 @@ An OpenGWAS commercial-use license (Commercial License) provides the following:
 
 When a Commercial License ends, the licensed user may continue to use a Download obtained while it was in force, as set out in condition 3.5 of the End User License.
 
-A Commercial License covers only the licensed user. Anyone who receives a copy of a Download from them and wants to use it for commercial purposes must obtain their own Commercial License, as set out in conditions 4.6 to 4.8 of the End User License.
+A Commercial License covers only the licensed user. Anyone who receives a copy of a Download from them and wants to use it for commercial purposes must obtain their own Commercial License, as set out in conditions 4.6 and 4.7 of the End User License. This does not limit any right that the owner’s licence gives them in a Dataset as its owner released it, as set out in condition 4.8 of the End User License.
 
 A Commercial License does not permit the uses prohibited by condition 2.9 of the End User License, which include polygenic screening of human embryos for reproduction and discriminatory uses.
 
