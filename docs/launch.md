@@ -72,14 +72,17 @@ those links redirect to themselves.
 ## 3. The switch, 25 January
 
 1. In `data/site.yaml`, set `base_url` to `https://opengwas.io` and `beta` to
-   `false`, and take "beta" out of the notice. In `content/transition.md` and the
-   legal notices, change links to the current site to `https://legacy.opengwas.io`.
+   `false`, and take "beta" out of the notice. In `content/transition.md`,
+   `content/licensing.md` and the legal notices, change links to the current site
+   to `https://legacy.opengwas.io`.
 2. Merge that, and check the new build has arrived before moving any traffic.
    `https://beta.opengwas.io/` should now have a canonical link to
-   `https://opengwas.io/` and no `noindex`:
+   `https://opengwas.io/` and no `noindex`. This prints "ready" only if so:
 
    ```sh
-   curl -s https://beta.opengwas.io/ | grep -i 'canonical\|noindex'
+   page=$(curl -sf https://beta.opengwas.io/) &&
+     grep -q 'rel="canonical" href="https://opengwas.io/"' <<<"$page" &&
+     ! grep -qi noindex <<<"$page" && echo ready || echo "not ready"
    ```
 
 3. **Server:** check that `legacy.opengwas.io` works, then set
@@ -94,7 +97,8 @@ those links redirect to themselves.
 
 **To go back:** serve the legacy site at `opengwas.io` again, set
 `OPENGWAS_LEGACY_URL` back to `https://opengwas.io`, serve the new site at
-`beta.opengwas.io` instead of redirecting it, and undo the change in step 1.
+`beta.opengwas.io` instead of redirecting it, undo the change in step 1, and
+remove the blog redirect if step 7 was done.
 Nothing is deleted by the switch. Make the beta redirect temporary (302), as the
 site's own are, so browsers don't remember it.
 

@@ -52,7 +52,7 @@ send() {
   release=$(basename "$(readlink "$BASE/www/site")")
   [ "$(cat "$BASE/.sent" 2>/dev/null || true)" = "$REMOTE $release" ] && return 0
   # These go into commands on the public server, so allow only plain names.
-  if ! [[ "$REMOTE" =~ ^[A-Za-z0-9._@-]+:/[A-Za-z0-9._/-]+$ && "$release" =~ ^[A-Za-z0-9._-]+$ ]]; then
+  if ! [[ "$REMOTE" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9.-]*:/[A-Za-z0-9._/-]+$ && "$release" =~ ^[A-Za-z0-9._-]+$ ]]; then
     say "OPENGWAS_WEB_REMOTE must be user@host:/path, with no spaces or quotes"
     return 1
   fi
