@@ -72,11 +72,9 @@ run restarts nginx if it has stopped.
 
 ## Production
 
-For production, the same container can either:
-- run on the opengwas.io VM, with each release copied there from Bristol; or
-- stay here behind a public proxy.
-
-That's decided at launch (opengwas/opengwasdb-website#5).
+The public server gets a copy of each release from `deploy/update.sh`, when
+`OPENGWAS_WEB_REMOTE` is set. The steps for the beta, the 25 January switch and
+the end of the legacy service are in [`docs/launch.md`](../docs/launch.md).
 
 ## What the server must do
 

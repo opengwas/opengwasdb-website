@@ -8,6 +8,9 @@
 {% set desc = description if description is defined and description else site.description %}
 <title>{{ full_title }}</title>
 <meta name="description" content="{{ desc }}">
+{% if site.beta %}
+<meta name="robots" content="noindex">
+{% endif %}
 <link rel="canonical" href="{{ absolute(url) }}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ site.title }}">

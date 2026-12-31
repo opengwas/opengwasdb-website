@@ -4,6 +4,8 @@
 #
 #   ${WEB_ROOT}     the folder holding the built site, at ${WEB_ROOT}/site
 #   ${LISTEN_PORT}  the port to listen on
+#   ${LEGACY_URL}   where the legacy site is, such as https://legacy.opengwas.io,
+#                   or empty once it is retired
 #
 # What the site needs from its server is listed in CONTRIBUTING.md
 # ("Publishing") and decisions 8, 12, 13 and 14.
@@ -45,10 +47,22 @@ server {
 
     # A missing page under /datasets/ gets the legacy-ID page; any other missing
     # page gets the site's 404 page (decision 8). Both keep the 404 status.
+    # While the legacy site is up, they go to the same address there instead.
+    set $legacy "${LEGACY_URL}";
     location /datasets/ {
-        error_page 404 /datasets/404.html;
+        if ($legacy) { return 302 $legacy$request_uri; }
+        error_page 403 404 =404 /datasets/404.html;
         add_header Cache-Control "no-cache" always;
         add_header X-Content-Type-Options "nosniff" always;
     }
     error_page 404 /404.html;
+
+    # Other addresses the legacy site had. Temporary redirects, so that browsers
+    # don't remember them if the site has to go back.
+    location = /policies/eula { return 302 /legal/terms/; }
+    location = /policies/privacy { return 302 /legal/privacy/; }
+    location = /policies/service-description { return 302 /legal/service-description/; }
+    location = /data/gwasinfo/gwasinfo.json {
+        if ($legacy) { return 302 $legacy$request_uri; }
+    }
 }

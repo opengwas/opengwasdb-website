@@ -2,7 +2,11 @@
 # Text fields accept Markdown, such as [a link](/about/).
 
 title: OpenGWAS
-base_url: https://opengwas.io
+# The address the site is served at, for links to itself, and whether it is still
+# the beta. The beta asks search engines not to index it. When the site takes
+# over opengwas.io, set these to https://opengwas.io and false (docs/launch.md).
+base_url: https://beta.opengwas.io
+beta: true
 description: >-
   Harmonised, imputed GWAS summary statistics, released as compact stores you
   can download or query.
@@ -43,7 +47,7 @@ downloads:
 
 # Shown under the header on every page during the grace period (decision 8).
 notice: >-
-  This is the new OpenGWAS. The current service keeps running until
+  This is a beta of the new OpenGWAS. The current service keeps running until
   31 March 2027.
   [What's changing](/transition/)
 

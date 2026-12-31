@@ -10,6 +10,7 @@ Settings, from the environment:
     OPENGWAS_WEB_ROOT   the folder holding the built site in site/  (/data/opengwasdb/website/www)
     OPENGWAS_WEB_RUN    nginx's own files: config, pid, logs, temp  (/data/opengwasdb/website/run)
     OPENGWAS_WEB_PORT   the port                                   (8080)
+    OPENGWAS_LEGACY_URL where old dataset links go; empty for none (https://opengwas.io)
 """
 import os
 import re
@@ -24,12 +25,13 @@ NGINX = PREFIX / "bin" / "nginx"
 WEB_ROOT = Path(os.environ.get("OPENGWAS_WEB_ROOT", "/data/opengwasdb/website/www"))
 RUN = Path(os.environ.get("OPENGWAS_WEB_RUN", "/data/opengwasdb/website/run"))
 PORT = os.environ.get("OPENGWAS_WEB_PORT", "8080")
+LEGACY_URL = os.environ.get("OPENGWAS_LEGACY_URL", "https://opengwas.io")
 CONF = RUN / "nginx.conf"
 
 
 def render() -> None:
     """Write nginx.conf and site.conf into RUN, filling in the template as the container does."""
-    values = {"WEB_ROOT": str(WEB_ROOT), "LISTEN_PORT": PORT}
+    values = {"WEB_ROOT": str(WEB_ROOT), "LISTEN_PORT": PORT, "LEGACY_URL": LEGACY_URL}
     site = re.sub(r"\$\{(\w+)\}", lambda m: values.get(m.group(1), m.group(0)),
                   (HERE / "site.conf.template").read_text())
     for d in ("tmp/client", "tmp/proxy", "tmp/fastcgi", "tmp/uwsgi", "tmp/scgi"):

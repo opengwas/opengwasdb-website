@@ -11,7 +11,10 @@ services:
     build: .
     image: opengwas-website-web:latest
     ports:
-      - "${OPENGWAS_WEB_PORT:-8080}:8080"
+      - "${OPENGWAS_WEB_BIND:-0.0.0.0}:${OPENGWAS_WEB_PORT:-8080}:8080"
+    environment:
+      # Where old dataset links go (docs/launch.md). Empty once legacy is retired.
+      LEGACY_URL: "${OPENGWAS_LEGACY_URL-https://opengwas.io}"
     volumes:
       - "${OPENGWAS_WEB_ROOT:-/data/opengwasdb/website/www}:/srv/www:ro"
     restart: unless-stopped
