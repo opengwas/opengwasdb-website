@@ -7,7 +7,7 @@ listed Store, and a few Analyses from each. The catalogue keeps only its last
 five versions, so once its first version is gone, the oldest one it keeps
 stands in for it, without its changes.tsv. Runs on the server only:
 
-    pixi run make-fixture [--catalog /data/opengwasdb/stores/catalog] [--per-store 4]
+    pixi run make-fixture [--catalog /data/opengwasdb/stores-0.4.0/catalog] [--per-store 4]
                           [--ld-catalog PATH] [--ld-only]
 
 The published catalogue may not have the `ld_resources` table yet. `--ld-catalog`
@@ -64,7 +64,7 @@ def trim(src: Path, dest: Path, keep: set[str], ld_source: Path) -> None:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--catalog", type=Path, help="default /data/opengwasdb/stores/catalog")
+    ap.add_argument("--catalog", type=Path, help="default /data/opengwasdb/stores-0.4.0/catalog")
     ap.add_argument("--per-store", type=int, help="default 4")
     ap.add_argument("--ld-only", action="store_true", help="only replace ld_resources in the existing fixture")
     ap.add_argument("--ld-catalog", type=Path, help="a catalogue root whose current version has ld_resources")
@@ -85,7 +85,7 @@ def main():
             print(f"wrote ld_resources to {db}")
         return
 
-    args.catalog = args.catalog or Path("/data/opengwasdb/stores/catalog")
+    args.catalog = args.catalog or Path("/data/opengwasdb/stores-0.4.0/catalog")
     args.per_store = 4 if args.per_store is None else args.per_store
     current = (args.catalog / "current").resolve()
     versions = sorted((args.catalog / "versions").iterdir(), key=lambda v: v.stat().st_mtime)

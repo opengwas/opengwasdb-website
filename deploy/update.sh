@@ -10,7 +10,7 @@
 #   OPENGWAS_WEB_BRANCH  the branch to publish               (main)
 #   OPENGWAS_WEB_SERVER  container: the server is Docker's (deploy/compose.yaml)  (container)
 #                        native: keep deploy/web.py's nginx running instead
-#   OPENGWAS_CATALOG     the Analysis Catalog root           (/data/opengwasdb/stores/catalog)
+#   OPENGWAS_CATALOG     the Analysis Catalog root           (/data/opengwasdb/stores-0.4.0/catalog)
 #
 # Layout of OPENGWAS_WEB_BASE:
 #   repo/      this checkout
@@ -22,7 +22,7 @@ set -euo pipefail
 BASE=${OPENGWAS_WEB_BASE:-/data/opengwasdb/website}
 BRANCH=${OPENGWAS_WEB_BRANCH:-main}
 SERVER=${OPENGWAS_WEB_SERVER:-container}
-CATALOG=${OPENGWAS_CATALOG:-/data/opengwasdb/stores/catalog}
+CATALOG=${OPENGWAS_CATALOG:-/data/opengwasdb/stores-0.4.0/catalog}
 REPO="$BASE/repo"
 export PATH="$HOME/.pixi/bin:$PATH" OPENGWAS_WEB_ROOT="$BASE/www" OPENGWAS_WEB_RUN="$BASE/run"
 

@@ -15,6 +15,20 @@
   new: yes
   legacy: no
 
+- name: opengwasr
+  href: https://github.com/opengwas/opengwasr
+  language: R
+  what: Query OpenGWAS from R, through the new API or from downloaded stores. Replaces ieugwasr.
+  new: in progress
+  legacy: no
+
+- name: opengwaspy
+  href: https://github.com/opengwas/opengwaspy
+  language: Python
+  what: Query OpenGWAS from Python through the new API. Replaces ieugwaspy.
+  new: in progress
+  legacy: no
+
 - name: TwoSampleMR
   href: https://mrcieu.github.io/TwoSampleMR/
   language: R
@@ -25,15 +39,15 @@
 - name: ieugwasr
   href: https://mrcieu.github.io/ieugwasr/
   language: R
-  what: Query OpenGWAS from R.
-  new: in progress
+  what: Query the legacy OpenGWAS API from R. Replaced by opengwasr.
+  new: no
   legacy: yes
 
 - name: ieugwaspy
   href: https://github.com/MRCIEU/ieugwaspy
   language: Python
-  what: Query OpenGWAS from Python.
-  new: unknown
+  what: Query the legacy OpenGWAS API from Python. Replaced by opengwaspy.
+  new: no
   legacy: yes
 
 - name: gwasglue2

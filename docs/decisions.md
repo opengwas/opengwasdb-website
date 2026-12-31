@@ -409,6 +409,18 @@ Agreed. The catalogue should **store** the values the front page needs:
     terms of use allow it, `downloads.live` in `data/site.yaml` is false and
     the pages say downloads are coming soon.
 
+### 16. The site reads the format 0.4.0 catalogue
+
+- The site builds from `/data/opengwasdb/stores-0.4.0/catalog`, the catalogue
+  of the Stores that replace the 0.3.0 set. The one under `stores/` has not
+  been updated since 2 December 2026.
+- *Means for this site:*
+  - The home page's timings and sizes were measured on 0.3.0 Stores, so the
+    page calls them earlier builds until they are measured again.
+  - `scripts/collect_benchmarks.py` still reads the 0.3.0 Stores. Point it at
+    the new ones when they are benchmarked.
+  - `OPENGWAS_CATALOG` still overrides the path.
+
 ## Still open
 
 Nothing blocks starting the design work.

@@ -1,29 +1,50 @@
 ---
 title: What's changing
-lede: OpenGWAS is moving from its legacy service to a new catalogue of store releases. The legacy service keeps running during a grace period.
-notice: >-
-  **Draft.** This page is being written. Dates for the grace period and the
-  location of the archived legacy data will be added here.
+lede: OpenGWAS is moving to a new system, with new data, new IDs and new software. The current system keeps running until 31 March 2027.
 ---
 
-## What's different
-
-|  | Legacy service | New catalogue |
-|---|---|---|
-| Unit of data | Datasets, in batches such as `ieu-a` and `ukb-b` | Analyses, in store releases such as `OGS-00009` |
-| How you get it | The OpenGWAS API, with a token | Store releases to download, and a hosted platform (both being set up) |
-| Versioning | | Each store release is fixed once published |
-
-*To be written: identifiers, genome build, which tools work with which, and why the numbers of datasets and analyses differ.*
-
-## Legacy IDs
-
-Legacy dataset IDs such as `ieu-a-2` are not used in the new catalogue. The [analysis tools](/tools/) will map legacy IDs to the new ones.
+This page is a summary. The [announcement](https://blog.opengwas.io/posts/new-opengwas/) gives the reasons and the full list of changes.
 
 ## Timeline
 
-*To be written: when the grace period ends, and when the legacy service shuts down.*
+| Date | What happens |
+|---|---|
+| Until 25 January 2027 | The current system stays the default, at [opengwas.io](https://opengwas.io). |
+| 25 January 2027 | The new system is due to become the default. The current website moves to `legacy.opengwas.io`. |
+| 31 March 2027 | The current system is retired and its API is switched off. |
+
+After 31 March, ieugwasr, ieugwaspy and older versions of TwoSampleMR will stop returning data, because they call the current API.
+
+## What's different
+
+|  | Current system | New system |
+|---|---|---|
+| Unit of data | Datasets, in batches such as `ieu-a` and `ukb-b` | Analyses, in stores such as `OGS-00009` |
+| Genome build | hg19 | hg38 |
+| Variant ID | rsID | Chromosome, position, reference and alternative allele (`chr:pos:REF:ALT`). You can still look variants up by rsID |
+| Missing variants | LD proxies, found when you query | Imputed when a genome-wide store is built, and marked as imputed |
+| Effect sizes | Mixed scales | Per standard deviation for continuous traits, log odds or log hazard ratio for others, with a few exceptions |
+| Ancestry | As the study reported it | Assigned from the data where possible |
+| R and Python packages | ieugwasr and ieugwaspy | [opengwasr](https://github.com/opengwas/opengwasr) and [opengwaspy](https://github.com/opengwas/opengwaspy) |
+
+**Expect different results.** Rerunning an old script on the new system won't always give the same answer, because the variants, LD reference panels and effect scales have changed.
+
+**The number of analyses differs too.** The two systems count different collections: some datasets are replaced by a newer release, and others are still being moved. The [Data](/data/) page lists what the new catalogue holds today.
+
+## Legacy IDs
+
+Legacy dataset IDs such as `ieu-a-2` are not used on this website. We are mapping old IDs to new ones for the [analysis tools](/tools/), but not every ID will have an equivalent. Until 31 March 2027 you can still look a legacy ID up in the current system.
+
+## Moving your code
+
+- **TwoSampleMR:** a new release will use the new system by default.
+- **ieugwasr:** the [migration guide](https://blog.opengwas.io/opengwasr/articles/migrating-from-ieugwasr.html) lists each function and its replacement in opengwasr.
+- **ieugwaspy:** opengwaspy will have a layer that works like ieugwaspy.
 
 ## Archived legacy data
 
-*To be written: where the archived legacy data is kept, and its documentation.*
+The new system doesn't use GWAS-VCF files. The existing files will stay downloadable for a limited time after 31 March 2027, and we will give notice before removing them.
+
+## Questions
+
+Email [ieu-opengwas@bristol.ac.uk](mailto:ieu-opengwas@bristol.ac.uk).
