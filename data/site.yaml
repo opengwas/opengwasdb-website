@@ -43,8 +43,8 @@ downloads:
 
 # Shown under the header on every page during the grace period (decision 8).
 notice: >-
-  This is the new OpenGWAS. The current service keeps running at
-  [opengwas.io](https://opengwas.io) until 31 March 2027.
+  This is the new OpenGWAS. The current service keeps running until
+  31 March 2027.
   [What's changing](/transition/)
 
 footer:

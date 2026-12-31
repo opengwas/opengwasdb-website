@@ -415,8 +415,9 @@ Agreed. The catalogue should **store** the values the front page needs:
   of the Stores that replace the 0.3.0 set. The one under `stores/` has not
   been updated since 2 December 2026.
 - *Means for this site:*
-  - The home page's timings and sizes were measured on 0.3.0 Stores, so the
-    page calls them earlier builds until they are measured again.
+  - The home page's timings and sizes were measured on builds from before
+    format 0.3.0, so the page calls them earlier builds until they are
+    measured again.
   - `scripts/collect_benchmarks.py` still reads the 0.3.0 Stores. Point it at
     the new ones when they are benchmarked.
   - `OPENGWAS_CATALOG` still overrides the path.

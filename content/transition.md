@@ -10,7 +10,7 @@ This page is a summary. The [announcement](https://blog.opengwas.io/posts/new-op
 | Date | What happens |
 |---|---|
 | Until 25 January 2027 | The current system stays the default, at [opengwas.io](https://opengwas.io). |
-| 25 January 2027 | The new system is due to become the default. The current website moves to `legacy.opengwas.io`. |
+| 25 January 2027 | The new system is due to become the default. The current website is due to move to `legacy.opengwas.io`. |
 | 31 March 2027 | The current system is retired and its API is switched off. |
 
 After 31 March, ieugwasr, ieugwaspy and older versions of TwoSampleMR will stop returning data, because they call the current API.
@@ -22,7 +22,7 @@ After 31 March, ieugwasr, ieugwaspy and older versions of TwoSampleMR will stop 
 | Unit of data | Datasets, in batches such as `ieu-a` and `ukb-b` | Analyses, in stores such as `OGS-00009` |
 | Genome build | hg19 | hg38 |
 | Variant ID | rsID | Chromosome, position, reference and alternative allele (`chr:pos:REF:ALT`). You can still look variants up by rsID |
-| Missing variants | LD proxies, found when you query | Imputed when a genome-wide store is built, and marked as imputed |
+| Missing variants | LD proxies, found when you query | Imputed when most genome-wide stores are built, and marked as imputed. LD proxies are still available if you ask for them |
 | Effect sizes | Mixed scales | Per standard deviation for continuous traits, log odds or log hazard ratio for others, with a few exceptions |
 | Ancestry | As the study reported it | Assigned from the data where possible |
 | R and Python packages | ieugwasr and ieugwaspy | [opengwasr](https://github.com/opengwas/opengwasr) and [opengwaspy](https://github.com/opengwas/opengwaspy) |

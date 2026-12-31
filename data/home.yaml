@@ -56,7 +56,7 @@ imputed:
   title: Imputed, and marked as imputed
   # Filled in: imputed, genome_wide
   body: |-
-    Each genome-wide store is completed against an LD reference panel matched to its ancestry, so analyses from different studies line up on the same variants. Every imputed value is flagged, and any query can ask for observed values only.
+    Genome-wide stores are completed against an LD reference panel matched to their ancestry, so analyses from different studies line up on the same variants. Every imputed value is flagged, and any query can ask for observed values only.
 
     So far {{ imputed }} of {{ genome_wide }} genome-wide analyses are imputed. The rest are observed-only.
   before: As published
