@@ -35,6 +35,10 @@ After 31 March, ieugwasr, ieugwaspy and older versions of TwoSampleMR will stop 
 
 Legacy dataset IDs such as `ieu-a-2` are not used on this website. We are mapping old IDs to new ones for the [analysis tools](/tools/), but not every ID will have an equivalent. Until 31 March 2027 you can still look a legacy ID up in the current system.
 
+## Your account and token
+
+Your OpenGWAS account stays the same. For now, you still sign in and create your token (JWT) at [api.opengwas.io](https://api.opengwas.io), as you do today. Sign-in will move to the new system later, and we will say here when it does.
+
 ## Moving your code
 
 - **TwoSampleMR:** a new release will use the new system by default.

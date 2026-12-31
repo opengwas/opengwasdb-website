@@ -422,6 +422,18 @@ Agreed. The catalogue should **store** the values the front page needs:
     the new ones when they are benchmarked.
   - `OPENGWAS_CATALOG` still overrides the path.
 
+### 17. The beta, the switch and old links
+
+- **Production is the server that already serves opengwas.io** (settles decision
+  14). Bristol builds and sends it each release. The steps are in
+  [`launch.md`](launch.md).
+- **Old `/datasets/` links redirect to the legacy site** until it is retired on
+  31 March 2027. Decision 8's page for legacy IDs applies after that (#16, #17).
+- **The legal pages show the draft terms and service description,** marked as not
+  yet in force, until the University has reviewed them.
+- **Tokens still come from the legacy service** at `api.opengwas.io` until
+  sign-in moves to the new system.
+
 ## Still open
 
 Nothing blocks starting the design work.

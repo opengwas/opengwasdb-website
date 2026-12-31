@@ -10,6 +10,7 @@
 #   OPENGWAS_WEB_BRANCH  the branch to publish               (main)
 #   OPENGWAS_WEB_SERVER  container: the server is Docker's (deploy/compose.yaml)  (container)
 #                        native: keep deploy/web.py's nginx running instead
+#   OPENGWAS_WEB_REMOTE  also send each release to this folder on the public server, as user@host:/path  (unset)
 #   OPENGWAS_CATALOG     the Analysis Catalog root           (/data/opengwasdb/stores-0.4.0/catalog)
 #
 # Layout of OPENGWAS_WEB_BASE:
@@ -22,6 +23,7 @@ set -euo pipefail
 BASE=${OPENGWAS_WEB_BASE:-/data/opengwasdb/website}
 BRANCH=${OPENGWAS_WEB_BRANCH:-main}
 SERVER=${OPENGWAS_WEB_SERVER:-container}
+REMOTE=${OPENGWAS_WEB_REMOTE:-}
 CATALOG=${OPENGWAS_CATALOG:-/data/opengwasdb/stores-0.4.0/catalog}
 REPO="$BASE/repo"
 export PATH="$HOME/.pixi/bin:$PATH" OPENGWAS_WEB_ROOT="$BASE/www" OPENGWAS_WEB_RUN="$BASE/run"
@@ -39,7 +41,26 @@ git fetch -q origin "$BRANCH"
 want=$(git rev-parse "origin/$BRANCH")
 catalogue=$(readlink -f "$CATALOG/current")
 built=$(cat "$BASE/.built" 2>/dev/null || true)
-[ "$built" = "$want $catalogue" ] && [ -d "$BASE/www/site" ] && exit 0
+# Send the release being served to the public server, laid out as it is here, and
+# switch to it in one rename. Files that haven't changed since the last release
+# are hard-linked there, not sent again (so their times are left alone). If this fails, the next run tries again without rebuilding.
+send() {
+  [ -n "$REMOTE" ] || return 0
+  local release host dir
+  release=$(basename "$(readlink "$BASE/www/site")")
+  [ "$(cat "$BASE/.sent" 2>/dev/null || true)" = "$REMOTE $release" ] && return 0
+  host=${REMOTE%%:*} dir=${REMOTE#*:}
+  ssh -o BatchMode=yes "$host" "mkdir -p '$dir/releases'"
+  rsync -rlp --checksum --delete --link-dest=../../site/ "$BASE/www/site/" "$host:$dir/releases/$release/"
+  ssh -o BatchMode=yes "$host" "cd '$dir' && ln -sfn 'releases/$release' site.next && mv -T site.next site && ls -1dt releases/*/ | grep -vF '/$release/' | tail -n +2 | xargs -r rm -rf --"
+  echo "$REMOTE $release" > "$BASE/.sent"
+  say "sent $release to $host"
+}
+
+if [ "$built" = "$want $catalogue" ] && [ -d "$BASE/www/site" ]; then
+  send
+  exit 0
+fi
 
 say "building $BRANCH at ${want:0:7}, catalogue $(basename "$catalogue")"
 git checkout -q --detach "$want"
@@ -60,3 +81,4 @@ ls -1dt "$BASE/www/releases"/*/ | tail -n +3 | xargs -r rm -rf --
 [ "$SERVER" = native ] && pixi run -q -e web python deploy/web.py reload
 echo "$want $catalogue" > "$BASE/.built"
 say "published"
+send

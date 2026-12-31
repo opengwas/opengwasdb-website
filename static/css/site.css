@@ -213,6 +213,9 @@ th[aria-sort] .sort::after { opacity: 1; }
 .prose h3 { font-size: var(--s1); margin: 32px 0 10px; }
 .prose p, .prose ul, .prose ol { margin: 0 0 14px; }
 .prose li + li { margin-top: 4px; }
+/* The terms refer to their sub-conditions by letter, such as 2.9(a). */
+.legal ol { list-style-type: lower-alpha; }
+.legal ol ol { list-style-type: lower-roman; }
 .prose table { margin: 8px 0 24px; }
 .prose blockquote { margin: 0 0 14px; padding-left: 18px; border-left: 3px solid var(--rule); color: var(--muted); }
 .prose pre { background: var(--wash); border-radius: 6px; padding: 12px 14px; overflow-x: auto; }

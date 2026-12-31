@@ -142,3 +142,19 @@ def test_catalogue_versions_are_published_with_checksums(site):
     for v in (FIXTURE / "versions").iterdir():
         assert (out / "data/catalog" / v.name / "catalog.sqlite").is_file()
         assert (out / "data/catalog" / v.name / "SHA256SUMS").is_file()
+
+
+def test_only_the_beta_asks_not_to_be_indexed(site, tmp_path):
+    import shutil
+
+    import yaml
+    root = tmp_path / "root"
+    shutil.copytree(Path(__file__).parent.parent, root, ignore=shutil.ignore_patterns(".*", "_site", "tests"))
+    settings = root / "data" / "site.yaml"
+    data = yaml.safe_load(settings.read_text())
+    for beta in (True, False):
+        settings.write_text(yaml.safe_dump({**data, "beta": beta}))
+        out = tmp_path / f"beta-{beta}"
+        build(FIXTURE, out, root=root)
+        for page in ("index.html", "data/index.html", "legal/terms/index.html"):
+            assert ('name="robots" content="noindex"' in (out / page).read_text()) is beta, (page, beta)
