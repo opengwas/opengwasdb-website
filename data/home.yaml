@@ -83,8 +83,9 @@ size:
 ways:
   title: Use it where you work
   items:
-    - status: Available now
-      tone: now
+    # "Available now" once downloads.live is true in data/site.yaml
+    - status: Coming soon
+      tone: soon
       title: On your own machine
       text: Download a store once and query it as often as you like, on a laptop or a cluster.
       code: |-

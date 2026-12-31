@@ -1,6 +1,6 @@
 # Contributor License Agreements
 
-opengwasdb-website is released under the GNU General Public License v3 (`GPL-3.0-only`). The University of Bristol holds the copyright, and keeps the option to offer opengwasdb-website under other licences as well (dual licensing). To make that possible, every contribution from outside the University of Bristol needs a Contributor License Agreement (CLA) before it can be merged.
+opengwasdb-website's own code and text are released under the GNU General Public License v3 (`GPL-3.0-only`); [README.md](README.md#licence) lists what that leaves out. The University of Bristol holds the copyright in them, and keeps the option to offer opengwasdb-website under other licences as well (dual licensing). To make that possible, every contribution from outside the University of Bristol needs a Contributor License Agreement (CLA) before it can be merged.
 
 We use the [Harmony](https://www.harmonyagreements.org/) agreements, version 1.0, with the "Any" outbound licence option:
 

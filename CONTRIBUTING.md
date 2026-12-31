@@ -137,5 +137,5 @@ this except HTTPS):
 By contributing, you agree that your contribution is licensed as described in
 the CLA you signed. The website's code and text are released under
 GPL-3.0-only ([LICENSE](LICENSE)). Third-party code under `static/vendor/`
-keeps its own licence. The data in the Analysis Catalog comes from many
+and the fonts under `static/fonts/` keep their own licences. The data in the Analysis Catalog comes from many
 sources and keeps each source's terms; the licence here does not cover it.

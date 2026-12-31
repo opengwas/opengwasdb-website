@@ -28,6 +28,14 @@ def with_archives(tmp_path_factory):
     shutil.copytree(FIXTURE, catalog, symlinks=True)
     for db in catalog.glob("versions/*/catalog.sqlite"):
         with sqlite3.connect(db) as d:
+            have = {r[1] for r in d.execute("pragma table_info(stores)")}
+            if "release_id" not in have:
+                d.execute("alter table stores add column release_id text")
+            d.execute("update stores set access_posture = 'public', release_id = store_id || '-now'")
+            d.execute("update stores set release_id = '4b1e6f0a' where store_id = 'OGS-00009'")
+            if "access_posture" not in {r[1] for r in d.execute("pragma table_info(ld_resources)")}:
+                d.execute("alter table ld_resources add column access_posture text")
+            d.execute("update ld_resources set access_posture = 'public'")
             d.execute("create table store_archives (id text primary key, release_id text, file text not null,"
                       " bytes integer not null, sha256 text not null, created_at text not null)")
             d.executemany("insert into store_archives values (?, ?, ?, ?, ?, ?)", ARCHIVES)
@@ -76,6 +84,19 @@ def test_an_ld_resource_page_shows_its_archive_without_a_release(soon):
 def test_a_store_without_an_archive_shows_no_download_block(soon):
     for page in ("data/stores/OGS-00006/index.html", "data/ld/OGL-00008/index.html"):
         assert 'id="download"' not in (soon / page).read_text(), page
+
+
+@pytest.mark.parametrize("change", [
+    "update stores set release_id = 'newer' where store_id = 'OGS-00009'",
+    "update stores set access_posture = 'controlled' where store_id = 'OGS-00009'",
+])
+def test_a_superseded_or_non_public_archive_is_not_offered(tmp_path_factory, change):
+    catalog = with_archives(tmp_path_factory)
+    assert set(Catalog(catalog).store_archives()) == {"OGS-00009", "OGL-00007"}
+    for db in catalog.glob("versions/*/catalog.sqlite"):
+        with sqlite3.connect(db) as d:
+            d.execute(change)
+    assert set(Catalog(catalog).store_archives()) == {"OGL-00007"}
 
 
 def test_a_catalogue_without_the_table_has_no_archives():

@@ -399,14 +399,15 @@ Agreed. The catalogue should **store** the values the front page needs:
 - *Means for this site:*
   - The site never handles archives or links. It shows what the catalogue
     records about each archive (file, size, release, date, SHA-256) on the
-    page of the store it holds, and nothing where there is none.
+    page of the store it holds, and nothing where there is none, where the
+    store is not public, or where the archive is of an earlier release.
   - The Download tab says how downloading works: one archive per store, an
     OpenGWAS account, a link asked for through the OpenGWAS API or with
     opengwasr or opengwaspy. It names no endpoint, function or token
     (decision 1, "Platform and API").
-  - Until the API hands out links, `downloads.live` in `data/site.yaml` is
-    false and the pages say downloads are coming soon. Turning it on is one
-    change there.
+  - Until a user can download a store with opengwasr and opengwaspy, and the
+    terms of use allow it, `downloads.live` in `data/site.yaml` is false and
+    the pages say downloads are coming soon.
 
 ## Still open
 

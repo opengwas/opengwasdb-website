@@ -55,12 +55,19 @@ class Catalog:
         return self._rows('select * from ld_resources order by ld_id')
 
     def store_archives(self) -> dict[str, dict]:
-        """Each Store Archive (store_archives), keyed by the OGS or OGL id of the Store it holds.
+        """Each Store Archive (store_archives) that can be offered, keyed by the OGS or OGL id of the
+        Store it holds: a public Store's, and a Store Release's only while it is of the release the
+        catalogue lists, so an archive a newer release has replaced is never shown as that release's.
         Empty when this catalogue has no such table, as none built before the archives exist has."""
         has = self._rows("select 1 from sqlite_master where type = 'table' and name = 'store_archives'")
         if not has:
             return {}
-        return {r["id"]: r for r in self._rows("select * from store_archives order by id")}
+        return {r["id"]: r for r in self._rows(
+            """select a.* from store_archives a join stores s on s.store_id = a.id
+               where s.access_posture = 'public' and s.release_id = a.release_id
+               union all
+               select a.* from store_archives a join ld_resources l on l.ld_id = a.id
+               where l.access_posture = 'public'""")}
 
     def totals(self) -> dict:
         r = self._rows(

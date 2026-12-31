@@ -26,4 +26,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions from outside the Universit
 
 ## Licence
 
-GPL-3.0-only. See [LICENSE](LICENSE). Copyright © University of Bristol.
+The website's own code and text are GPL-3.0-only. See [LICENSE](LICENSE). Copyright © University of Bristol.
+
+That licence does not cover the third-party code in `static/vendor/`, the fonts in `static/fonts/` (SIL Open Font License) or the Analysis Catalog's data, which keep their own terms.
