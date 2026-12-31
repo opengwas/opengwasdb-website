@@ -46,6 +46,7 @@ make-brand = "python scripts/make_brand_assets.py"
 # The web server (nginx) for hosting the built site; see deploy/README.md.
 [feature.web.dependencies]
 nginx = ">=1.30"
+gunicorn = ">=23"
 
 [feature.web.tasks]
 web-start = "python deploy/web.py start"

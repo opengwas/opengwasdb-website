@@ -1,7 +1,7 @@
 # Hosting the site
 
-The site and its catalogue files are served by nginx in a container
-(decision 14). The development host is the OpenGWAS build server in Bristol:
+The site is served by nginx in a container, with a small app in a second one that
+makes Analysis pages and search results on request (decisions 14 and 18). The development host is the OpenGWAS build server in Bristol:
 
 ```text
 http://app-dc3-ogws-p0.services.bris.ac.uk:8080/
@@ -21,7 +21,9 @@ cron, every 5 min ──▶ deploy/update.sh (in /data/opengwasdb/website/repo, 
                         if the branch or the catalogue's `current` changed:
                              build the site into staging/ from the Analysis Catalog, check every link
                              move it to www/releases/<time>-<commit>, switch www/site to it in one rename
-nginx ──▶ serves www/site, including /data/catalog/<version>/catalog.sqlite (range requests, no gzip)
+nginx ──▶ serves www/site
+      └─▶ app, for /data/analyses/ and /data/search.json: runs www/site/.app/ and reads
+          the catalogue in www/site; follows the link to each new release within seconds
 ```
 
 Everything lives in `/data/opengwasdb/website/`:
@@ -31,7 +33,7 @@ Everything lives in `/data/opengwasdb/website/`:
 | `repo/` | The hosting checkout. Never edit it; push to the branch instead. |
 | `www/site` | A link to the release being served |
 | `www/releases/` | The current release and the one before it |
-| `run/` | The native nginx's config, pid and logs, when it runs without Docker |
+| `run/` | The native nginx's and app's config, pids and logs, when it runs without Docker |
 | `logs/update.log` | What each rebuild did |
 
 ## Commands
@@ -40,7 +42,7 @@ From the hosting checkout:
 
 ```sh
 docker compose -f deploy/compose.yaml up -d --build   # start, or apply a change to deploy/
-docker compose -f deploy/compose.yaml logs web        # requests and errors
+docker compose -f deploy/compose.yaml logs web app    # requests and errors
 docker compose -f deploy/compose.yaml down
 deploy/update.sh                                      # rebuild now, if anything changed
 ```
@@ -51,8 +53,9 @@ The crontab line, which publishes `main`:
 */5 * * * * /data/opengwasdb/website/repo/deploy/update.sh >> /data/opengwasdb/website/logs/update.log 2>&1
 ```
 
-A rebuild needs nothing from the container: the site link changes under its
-read-only mount, and the next request sees the new release.
+A rebuild needs nothing from the containers: the site link changes under their
+read-only mount, nginx serves the new release at the next request, and the app
+moves to it within a few seconds.
 
 - **Roll back:** point the link at the previous release with
   `ln -sfn releases/<previous> www/site.next && mv -T www/site.next www/site`.
@@ -68,12 +71,12 @@ pixi run -e web web-start      # also web-status, web-reload, web-stop
 ```
 
 Then set `OPENGWAS_WEB_SERVER=native` at the start of the crontab line, so each
-run restarts nginx if it has stopped.
+run restarts nginx or the app if it has stopped.
 
 ## Production
 
-The public server gets a copy of each release from `deploy/update.sh`, when
-`OPENGWAS_WEB_REMOTE` is set. The steps for the beta, the 25 January switch and
+The public server passes requests on to this one, with the settings in
+`public-proxy.conf.example`. The steps for the beta, the 25 January switch and
 the end of the legacy service are in [`docs/launch.md`](../docs/launch.md).
 
 ## What the server must do

@@ -1,4 +1,4 @@
-# Run the web server in a container:
+# Run the web server, and the app that makes pages on request, in two containers:
 #
 #   docker compose -f deploy/compose.yaml up -d --build
 #
@@ -17,4 +17,26 @@ services:
       LEGACY_URL: "${OPENGWAS_LEGACY_URL-https://opengwas.io}"
     volumes:
       - "${OPENGWAS_WEB_ROOT:-/data/opengwasdb/website/www}:/srv/www:ro"
+      - app-socket:/run/opengwas
     restart: unless-stopped
+
+  # Analysis pages and the Data page's search (deploy/wsgi.py). Its code comes from
+  # the release being served, so it needs a rebuild only when deploy/ changes. It
+  # shares the machine with the Store builds, so it has limits of its own.
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    image: opengwas-website-app:latest
+    volumes:
+      - "${OPENGWAS_WEB_ROOT:-/data/opengwasdb/website/www}:/srv/www:ro"
+      - app-socket:/run/opengwas
+    network_mode: none
+    read_only: true
+    cpus: 4
+    cpu_shares: 4096
+    mem_limit: 4g
+    restart: unless-stopped
+
+volumes:
+  app-socket:

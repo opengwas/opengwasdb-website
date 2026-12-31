@@ -29,12 +29,10 @@ def test_every_internal_link_resolves(site):
     assert check(out) == []
 
 
-def test_one_page_per_listed_analysis_and_store(site):
+def test_one_page_per_listed_store(site):
     out, result = site
-    analyses = listed("select store_id, analysis_id from listed_analyses")
-    assert result["analyses"] == len(analyses)
-    for store_id, analysis_id in analyses:
-        assert (out / "data/analyses" / store_id / analysis_id / "index.html").is_file()
+    ((n,),) = listed("select count(*) from listed_analyses")
+    assert result["analyses"] == n
     for (store_id,) in listed("select distinct store_id from listed_analyses"):
         assert (out / "data/stores" / store_id / "index.html").is_file()
 
@@ -44,7 +42,7 @@ def test_main_pages_exist(site):
     for path in ["index.html", "data/index.html", "data/stores/index.html", "tools/index.html",
                  "news/index.html", "news/feed.xml", "about/index.html", "licensing/index.html",
                  "transition/index.html", "legal/terms/index.html", "legal/privacy/index.html",
-                 "404.html", "datasets/404.html", "sitemap.xml", "robots.txt", "favicon.ico"]:
+                 "404.html", "503.html", "datasets/404.html", "sitemap.xml", "robots.txt", "favicon.ico"]:
         assert (out / path).is_file(), path
 
 
@@ -106,8 +104,8 @@ def test_draft_posts_are_left_out_unless_asked_for(site, tmp_path):
 def test_sitemap_lists_pages_but_not_error_pages(site):
     out, result = site
     urls = re.findall(r"<loc>([^<]+)</loc>", (out / "sitemap-1.xml").read_text())
-    assert len(urls) == result["pages"]
-    assert not any("404" in u for u in urls)
+    assert len(urls) == result["pages"] + result["analyses"]
+    assert not any(u.endswith(".html") for u in urls)
 
 
 def test_link_checker_finds_broken_links(site, tmp_path):

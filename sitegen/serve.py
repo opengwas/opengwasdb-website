@@ -3,19 +3,17 @@
 Behaves like the live server where the site depends on it:
 - missing pages get the site's 404 page, and missing pages under /datasets/
   get the legacy-ID page (decision 8);
-- byte-range requests are answered with 206 Partial Content, which the Data
-  page needs to read the catalogue in the browser (decision 7).
+- Analysis pages and search results are made on request (sitegen/app.py).
 """
 import functools
 import http.server
-import io
-import os
-import re
 import threading
 import time
 import traceback
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
+from .app import App
 from .build import ROOT, build
 
 WATCH = ["content", "data", "static", "templates", "sitegen"]
@@ -25,47 +23,32 @@ def snapshot(root: Path) -> dict:
     return {p: p.stat().st_mtime for d in WATCH for p in (root / d).rglob("*") if p.is_file()}
 
 
-RANGE = re.compile(r"bytes=(\d*)-(\d*)$")
+_app = threading.local()  # SQLite connections stay in the thread that opened them
+
+
+def app(site: Path) -> App:
+    """The app for the site as last built."""
+    built = site.stat().st_ino
+    if getattr(_app, "key", None) != (site, built):
+        _app.key, _app.app = (site, built), App(site)
+    return _app.app
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    # Keep connections open between requests, as a real server does: the Data page
-    # makes many small range requests. Without TCP_NODELAY, each response would
-    # stall about 40 ms on delayed acknowledgements.
+    # Keep connections open between requests, as a real server does.
     protocol_version = "HTTP/1.1"
     disable_nagle_algorithm = True
 
-    def end_headers(self):
-        self.send_header("Accept-Ranges", "bytes")
-        super().end_headers()
-
-    def send_head(self):
-        """Answer a single byte range with 206; anything else as normal."""
-        m = RANGE.match(self.headers.get("Range", "").strip())
-        path = self.translate_path(self.path)
-        if not m or not os.path.isfile(path):
-            return super().send_head()
-        with open(path, "rb") as f:
-            size = os.fstat(f.fileno()).st_size
-            first, last = m.groups()
-            if first == "":
-                start, end = max(0, size - int(last or 0)), size - 1
-            else:
-                start, end = int(first), min(int(last), size - 1) if last else size - 1
-            if start >= size or start > end:
-                self.send_response(416)
-                self.send_header("Content-Range", f"bytes */{size}")
-                self.send_header("Content-Length", "0")
-                self.end_headers()
-                return None
-            f.seek(start)
-            body = f.read(end - start + 1)
-        self.send_response(206)
-        self.send_header("Content-Type", self.guess_type(path))
-        self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
-        self.send_header("Content-Length", str(len(body)))
+    def do_GET(self):
+        url = urlsplit(self.path)
+        if not url.path.startswith("/data/analyses/") and url.path != "/data/search.json":
+            return super().do_GET()
+        status, headers, body = app(Path(self.directory)).respond("GET", unquote(url.path), url.query)
+        self.send_response(int(status[:3]))
+        for name, value in {**headers, "Content-Length": len(body)}.items():
+            self.send_header(name, str(value))
         self.end_headers()
-        return io.BytesIO(body)
+        self.wfile.write(body)
 
     def send_error(self, code, message=None, explain=None):
         if code == 404:
