@@ -6,3 +6,9 @@
 .pixi/
 __pycache__/
 *.pyc
+# Local only: personal Claude Code settings, locally installed agent skills,
+# and the designer's logo archives (make-brand reads them from a path you give)
+.claude/settings.local.json
+.claude/skills/
+.agents/
+*.zip
