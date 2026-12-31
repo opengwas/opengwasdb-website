@@ -1,8 +1,8 @@
 # For the public server: pass opengwas.io to the server that runs the site, and
 # keep answering from copies if that server doesn't (docs/launch.md).
 #
-# Replace ORIGIN with the address the site's server is reached at, and SITE with
-# the public name: beta.opengwas.io, then opengwas.io. This goes inside http { }.
+# Replace ORIGIN with the name the site's server is reached at, without https://,
+# and SITE with the public name: beta.opengwas.io, then opengwas.io. This goes inside http { }.
 
 proxy_cache_path /var/cache/opengwas-site levels=1:2 keys_zone=opengwas_site:20m
                  max_size=5g inactive=30d use_temp_path=off;
@@ -21,6 +21,9 @@ server {
                application/atom+xml image/svg+xml text/plain;
 
     proxy_ssl_server_name on;
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 3;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;  # the system's list
     proxy_set_header Host ORIGIN;
     proxy_set_header Accept-Encoding "";   # one copy of each page; compressed above
     proxy_connect_timeout 5s;

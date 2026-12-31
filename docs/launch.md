@@ -26,15 +26,16 @@ at,** or those links redirect to themselves.
 
 ## 1. Beta
 
-1. In Bristol, start both containers from the hosting checkout and put the
-   scheduled job back (`deploy/README.md`).
+1. In Bristol, put the scheduled job back (`deploy/README.md`) and let it publish.
+   Then start both containers from the hosting checkout. In that order, because the
+   app runs from the new release; releases from before it can't be rolled back to.
 2. **University IT:** give the site an `https://` address that reaches port 8080
    on that server, as the Data API has for its own port, and allow the public
    server to use it. Nothing else outside the University needs port 8080.
 3. **Server:** point DNS for `beta.opengwas.io` at the public server, and get a
    certificate that covers it.
-4. **Server:** add `deploy/public-proxy.conf.example`, with the address from step 2
-   as `ORIGIN` and `beta.opengwas.io` as `SITE`.
+4. **Server:** add `deploy/public-proxy.conf.example`, with the name from step 2
+   (without `https://`) as `ORIGIN` and `beta.opengwas.io` as `SITE`.
 5. Run the checks below against `https://beta.opengwas.io`. Then stop the Bristol
    web container for a minute, and check that a page you have opened still loads.
 

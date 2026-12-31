@@ -114,7 +114,7 @@ def test_filters_sort_and_counts_agree_with_the_catalogue(page):
     assert option.endswith(f"({n_eur:,})")
 
 
-def test_impossible_combinations_say_so_without_a_query(page):
+def test_impossible_combinations_say_so(page):
     page.goto(page.base + "/data/?tissue=whole_blood&outcome=binary")
     page.wait_for_function(BUSY)
     assert status(page) == "No analyses match these filters."
@@ -135,8 +135,14 @@ def test_a_failed_search_says_so_and_the_next_one_works(page):
     page.wait_for_function(BUSY)
     assert "isn't available" in status(page)
     page.unroute("**/data/search.json*")
-    page.click("[data-sort=size]")
-    assert len(shown_ids(page)) == 25
+    page.reload()
+    assert shown_ids(page) == [r[0] for r in ask("select id from listed_analyses order by analysis_label, id limit 25")]
+
+
+def test_a_page_past_the_end_says_so(page):
+    page.goto(page.base + "/data/?page=99999999999")
+    assert shown_ids(page) == []
+    assert status(page) == "No more analyses."
 
 
 def test_the_back_button_restores_the_previous_results(page):

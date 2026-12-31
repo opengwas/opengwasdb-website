@@ -42,7 +42,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         url = urlsplit(self.path)
         if not url.path.startswith("/data/analyses/") and url.path != "/data/search.json":
-            return super().do_GET()
+            return self.send_error(404) if url.path.startswith("/.app") else super().do_GET()
         status, headers, body = app(Path(self.directory)).respond("GET", unquote(url.path), url.query)
         self.send_response(int(status[:3]))
         for name, value in {**headers, "Content-Length": len(body)}.items():

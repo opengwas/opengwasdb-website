@@ -36,17 +36,21 @@ def check(site: Path) -> list[str]:
     def pages():
         for page in sorted(site.rglob("*.html")):
             if page.relative_to(site).parts[0] != ".app":
-                yield "/" + page.relative_to(site).as_posix(), page, page.read_text(encoding="utf-8")
+                yield "/" + page.relative_to(site).as_posix(), page.read_text(encoding="utf-8")
         for store in app.stores if app else ():
             for a in app.catalog.sample(store, SAMPLE):
-                yield f"/data/analyses/{store}/{a}/", None, app.analysis(store, a)
+                yield f"/data/analyses/{store}/{a}/", app.analysis(store, a)
 
     @lru_cache(maxsize=4096)
-    def ids(page: Path) -> frozenset:
-        return frozenset(ID.findall(page.read_text(encoding="utf-8")))
+    def ids(path: str) -> frozenset:
+        m = ANALYSIS.fullmatch(unquote(path)) if app else None
+        return frozenset(ID.findall(app.analysis(m[1], m[2]) if m else target(path).read_text(encoding="utf-8")))
 
     problems = []
-    for here, page, html in pages():
+    if app:  # each kind of search, so a catalogue without what one needs is never published
+        for params in ({"sort": "size"}, {"sort": "name"}, {"q": "a"}, {"q": "a", "sort": "name"}):
+            app.search(params)
+    for here, html in pages():
         for ref in REF.findall(html):
             ref = ref.replace("&amp;", "&")
             parts = urlsplit(ref)
@@ -57,9 +61,7 @@ def check(site: Path) -> list[str]:
                 continue
             if parts.path and not exists(parts.path):
                 problems.append(f"{here}: {ref} does not exist")
-            elif parts.fragment:
-                dest = target(parts.path) if parts.path else page
-                found = ids(dest) if dest and dest.is_file() else frozenset(ID.findall(html))
-                if (dest is None or dest.suffix == ".html") and parts.fragment not in found:
+            elif parts.fragment and (not parts.path or target(parts.path).suffix == ".html"):
+                if parts.fragment not in (ids(parts.path) if parts.path else ID.findall(html)):
                     problems.append(f"{here}: {ref} has no element with id {parts.fragment!r}")
     return problems

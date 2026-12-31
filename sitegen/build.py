@@ -23,7 +23,7 @@ import jinja2
 from markupsafe import Markup
 
 from . import content, fmt
-from .app import PER_PAGE
+from .app import MAX_DEPTH, PER_PAGE
 from .catalog import Catalog
 from .render import environment, load_data, name_stores
 
@@ -280,7 +280,7 @@ class Site:
                 values.sort(key=lambda x: x["v"])
             dims.append({"key": key, "label": name, "values": values})
         config = {
-            "perPage": PER_PAGE, "facets": facets,
+            "perPage": PER_PAGE, "maxDepth": MAX_DEPTH, "facets": facets,
             "dims": [{"key": d["key"], "values": [{"v": v["v"], "label": v["label"]} for v in d["values"]]} for d in dims],
             "stores": {sid: {"short": s["short"], "colour": s["colour"]} for sid, s in stores.items()},
             "ancestry": {k: fmt.ancestry(k) for k in fmt.ANCESTRY},

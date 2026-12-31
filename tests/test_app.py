@@ -122,10 +122,19 @@ def test_nothing_typed_reaches_sqlite_as_syntax(app):
 
 
 def test_bad_requests_say_so(app):
-    for query in ("page=0", "page=x", "page=99999999999", "sort=nope", "sort=relevance", "&".join(f"a{i}=1" for i in range(50))):
+    for query in ("page=0", "page=x", "page=-1", "sort=nope", "sort=relevance", "&".join(f"a{i}=1" for i in range(50))):
         status, headers, body = get(app, "/data/search.json?" + query)
         assert status == 400 and json.loads(body)["error"], query
     assert found(app, "tissue=nowhere") == ([], 0)
+    assert found(app, "page=99999999999") == ([], 52)
+
+
+def test_a_search_for_words_is_paged_only_so_far(app, monkeypatch):
+    ids, total = found(app, "q=a&page=2")
+    assert ids and total > 25
+    monkeypatch.setattr(app_module, "MAX_DEPTH", 25)
+    assert found(app, "q=a&page=2") == ([], total)
+    assert found(app, "page=2")[0]
 
 
 def test_a_search_that_takes_too_long_is_stopped(app, monkeypatch):

@@ -30,6 +30,7 @@ from .render import environment, load_data, name_stores
 
 PER_PAGE = 25           # results per page; the build writes the first page with the same number
 SMALL = 2000            # a filter that keeps at most this many Analyses reads its own index
+MAX_DEPTH = 10_000      # a search for words can be paged this far; sorting further costs memory
 MAX_QUERY = 200         # characters of search text used
 QUERY_SECONDS = 5       # a search still running after this is stopped
 FILTERS = {"ancestry": "ancestry_category", "trait": "trait_class", "outcome": "outcome_type",
@@ -59,6 +60,7 @@ class App:
         current = json.loads((self.site / "data/catalog/current.json").read_text())
         self.catalog = Catalog.at(self.site / "data/catalog" / current["version"])
         self.db = self.catalog.db
+        self.db.execute("pragma temp_store = memory")  # the container has nowhere to write
         data = load_data(root)
         self.env = environment(root, data["site"], json.loads((root / "assets.json").read_text()))
         stores = self.catalog.stores()
@@ -91,7 +93,7 @@ class App:
             page = int(params.get("page") or 1)
         except ValueError:
             page = 0
-        if not 1 <= page <= 10**6:
+        if page < 1:
             raise BadRequest("page must be a whole number from 1")
 
         conds, args = "", []
@@ -101,7 +103,7 @@ class App:
             else:
                 conds += f" and a.{FILTERS[k]} = ?"
                 args.append(v)
-        limit = [PER_PAGE, (page - 1) * PER_PAGE]
+        start = (page - 1) * PER_PAGE
         if words:
             tables = "analysis_search s join analyses a on a.rowid = s.rowid"
             where = f"analysis_search match ? and a.listed = 1{conds}"
@@ -114,9 +116,9 @@ class App:
             total = self.count(filters)
             tables, where = f"analyses a indexed by {self.index(filters, sort)}", f"a.listed = 1{conds}"
         rows = []
-        if limit[1] < total:
+        if start < (min(total, MAX_DEPTH) if words else total):
             rows = [dict(r) for r in self.ask(
-                f"select {COLS} from {tables} where {where} order by {ORDER[sort]} limit ? offset ?", [*args, *limit])]
+                f"select {COLS} from {tables} where {where} order by {ORDER[sort]} limit ? offset ?", [*args, PER_PAGE, start])]
         return {"total": total, "page": page, "rows": rows}
 
     # ---- helpers

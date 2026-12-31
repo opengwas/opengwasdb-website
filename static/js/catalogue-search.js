@@ -2,8 +2,7 @@
 //
 // Asks /data/search.json (sitegen/app.py) for each page of results, with the same
 // words the page's own address uses. Counts for any combination of filters come
-// from the build (`facets`), so the filters show exact counts without asking, and
-// a combination with no analyses is never asked for.
+// from the build (`facets`), so the filters show exact counts without asking.
 // The filters and sort buttons are in the results table's header and belong
 // to the search form through their `form` attribute.
 // Without JavaScript the page shows the first 25 analyses by sample size.
@@ -142,7 +141,6 @@
     if (push) history.pushState(null, "", toUrl(s));
     else if (replace) history.replaceState(null, "", toUrl(s));
     syncForm(s);
-    if (!s.q && count(s.f) === 0) return show(s, [], 0);
     root.setAttribute("aria-busy", "true");
     status.textContent = "Searching…";
     try {
@@ -158,7 +156,7 @@
     root.removeAttribute("aria-busy");
     rowsEl.innerHTML = rows.map(rowHtml).join("");
     status.innerHTML = describe(s, total, rows.length);
-    const pages = Math.max(1, Math.ceil(total / PAGE));
+    const pages = Math.max(1, Math.ceil((s.q ? Math.min(total, C.maxDepth) : total) / PAGE));
     pager.hidden = s.page === 1 && pages === 1;
     pager.querySelector("[data-prev]").disabled = s.page === 1;
     pager.querySelector("[data-next]").disabled = s.page >= pages;

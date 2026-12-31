@@ -18,6 +18,7 @@
 #   staging/   the next release, until it passes its checks
 #   run/       the native nginx's config, pid and logs
 set -euo pipefail
+umask 022  # the containers read these files as another user
 
 BASE=${OPENGWAS_WEB_BASE:-/data/opengwasdb/website}
 BRANCH=${OPENGWAS_WEB_BRANCH:-main}
@@ -56,11 +57,14 @@ pixi run -q python -m sitegen check --out "$BASE/staging/site"
 # release for rollback (point the link back at it); delete older ones.
 release="$(date +%Y%m%dT%H%M%S)-${want:0:7}"
 mkdir -p "$BASE/www/releases"
+previous=$(basename "$(readlink "$BASE/www/site" || true)")
 mv "$BASE/staging/site" "$BASE/www/releases/$release"
 ln -sfn "releases/$release" "$BASE/www/site.next"
 mv -T "$BASE/www/site.next" "$BASE/www/site"
 rm -rf "$BASE/staging"
-ls -1dt "$BASE/www/releases"/*/ | tail -n +3 | xargs -r rm -rf --
+for r in "$BASE/www/releases"/*; do
+  case "$(basename "$r")" in "$release" | "$previous") ;; *) rm -rf -- "$r" ;; esac
+done
 [ "$SERVER" = native ] && pixi run -q -e web python deploy/web.py reload
 echo "$want $catalogue" > "$BASE/.built"
 say "published"
