@@ -114,7 +114,7 @@
     {% set tools %}{% for h in site.downloads.how %}{% if site.downloads.live %}<a href="{{ h.href }}">{{ h.label }}</a>{% else %}{{ h.label }}{% endif %} ({{ h.what }}){{ " or " if loop.revindex == 2 else (", " if not loop.last else "") }}{% endfor %}{% endset %}
     <div class="whole">
       {% if site.downloads.live %}
-      <p>Each public store release, genotype store, LD store and LD panel can be downloaded whole, as one archive. Unpacked with <code>tar -xf</code>, it is ready to query with OpenGWAS's tools.</p>
+      <p>Each public store release, genotype store, LD store and LD panel whose page shows an archive can be downloaded whole. Unpacked with <code>tar -xf</code>, it is ready to query with OpenGWAS's tools.</p>
       <p>Downloading needs an OpenGWAS account. You ask for a download link through the OpenGWAS API, or with {{ tools }}.</p>
       {% else %}
       <p>Each public store release, genotype store, LD store and LD panel will be downloadable whole, as one archive, once the OpenGWAS platform opens. It is coming soon. Unpacked with <code>tar -xf</code>, an archive is ready to query with OpenGWAS's tools.</p>
