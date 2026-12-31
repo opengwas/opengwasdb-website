@@ -50,6 +50,7 @@ git checkout -q --detach "$want"
 rm -rf "$BASE/staging"
 pixi run -q python -m sitegen build --catalog "$CATALOG" --out "$BASE/staging/site"
 pixi run -q python -m sitegen check --out "$BASE/staging/site"
+chmod -R a+rX "$BASE/staging/site"  # whatever the checkout's own permissions
 
 # Publish: move the checked site into releases/ and point the site link at it in
 # one rename, so no request ever finds a half-swapped site. The app that makes
@@ -62,7 +63,7 @@ mv "$BASE/staging/site" "$BASE/www/releases/$release"
 ln -sfn "releases/$release" "$BASE/www/site.next"
 mv -T "$BASE/www/site.next" "$BASE/www/site"
 rm -rf "$BASE/staging"
-for r in "$BASE/www/releases"/*; do
+for r in "$BASE/www/releases"/*/; do
   case "$(basename "$r")" in "$release" | "$previous") ;; *) rm -rf -- "$r" ;; esac
 done
 [ "$SERVER" = native ] && pixi run -q -e web python deploy/web.py reload

@@ -106,7 +106,8 @@
     if (total === 0 || (shown === 0 && s.page === 1)) return `No analyses${what || " match these filters"}.`;
     if (shown === 0) return `No more analyses${what}.`;
     const range = total <= PAGE && s.page === 1 ? "" : `${nf(from)}–${nf(to)} of `;
-    return `${range}${nf(total)} ${total === 1 ? "analysis" : "analyses"}${what}, ${SORT_TEXT[s.sort]}.`;
+    const cut = s.q && total > C.maxDepth ? ` You can page through the first ${nf(C.maxDepth)}; add a word or filter to narrow it.` : "";
+    return `${range}${nf(total)} ${total === 1 ? "analysis" : "analyses"}${what}, ${SORT_TEXT[s.sort]}.${cut}`;
   }
 
   // ---- keeping the form in step with the request

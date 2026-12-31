@@ -48,7 +48,7 @@ def check(site: Path) -> list[str]:
 
     problems = []
     if app:  # each kind of search, so a catalogue without what one needs is never published
-        for params in ({"sort": "size"}, {"sort": "name"}, {"q": "a"}, {"q": "a", "sort": "name"}):
+        for params in ({"sort": "size"}, {"sort": "name"}, {"q": "asthma"}, {"q": "asthma", "sort": "name"}):
             app.search(params)
     for here, html in pages():
         for ref in REF.findall(html):
