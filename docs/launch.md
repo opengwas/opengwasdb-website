@@ -15,18 +15,27 @@ serves plain files. The public server never needs to reach Bristol.
 | New site | `beta.opengwas.io` | `opengwas.io` | `opengwas.io` |
 | Legacy site | `opengwas.io` | `legacy.opengwas.io` | retired |
 | `api.opengwas.io` | unchanged | unchanged | see "Sign-in" |
-| `LEGACY_URL` | `https://opengwas.io` | `https://legacy.opengwas.io` | empty |
+| `OPENGWAS_LEGACY_URL` | `https://opengwas.io` | `https://legacy.opengwas.io` | empty |
+
+`OPENGWAS_LEGACY_URL` is where old dataset links go. Set it in the environment, or
+an `.env` file, that `docker compose` reads, then run `docker compose up -d`
+again. If the rules are copied into openresty instead, it is `${LEGACY_URL}` in
+the template. **It must never be the address the new site is served at,** or
+those links redirect to themselves.
 
 ## 1. Beta
 
 1. **Server:** make a folder for the site, such as `/srv/opengwas-website`, and a
    user that can write there and nowhere else. Give it the build server's public
-   SSH key.
+   SSH key. On the build server, connect once by hand as the user cron runs as, and
+   check the server's host key, because the scheduled job can't answer that prompt.
 2. **Server:** point DNS for `beta.opengwas.io` at the server, and get a
    certificate that covers it.
 3. **Server:** serve the folder, either by running the container in `deploy/`
    with `OPENGWAS_WEB_ROOT` set to it, behind the existing proxy, or by copying
-   the rules in `deploy/site.conf.template` into the existing openresty. The
+   the rules in `deploy/site.conf.template` into the existing openresty. For a
+   container behind a proxy on the same machine, set `OPENGWAS_WEB_BIND=127.0.0.1`,
+   so that port 8080 isn't open to everyone. The
    proxy must pass `Range` headers through, must not compress `.sqlite`, and
    should use HTTP/2.
 4. On the build server, put the scheduled job back, with the public server added:
@@ -65,25 +74,36 @@ serves plain files. The public server never needs to reach Bristol.
 1. In `data/site.yaml`, set `base_url` to `https://opengwas.io` and `beta` to
    `false`, and take "beta" out of the notice. In `content/transition.md` and the
    legal notices, change links to the current site to `https://legacy.opengwas.io`.
-2. **Server:** set `LEGACY_URL` to `https://legacy.opengwas.io`.
-3. **Server:** serve the new site at `opengwas.io`, redirect `http://` to
+2. Merge that, and check the new build has arrived before moving any traffic.
+   `https://beta.opengwas.io/` should now have a canonical link to
+   `https://opengwas.io/` and no `noindex`:
+
+   ```sh
+   curl -s https://beta.opengwas.io/ | grep -i 'canonical\|noindex'
+   ```
+
+3. **Server:** check that `legacy.opengwas.io` works, then set
+   `OPENGWAS_LEGACY_URL` to `https://legacy.opengwas.io`.
+4. **Server:** serve the new site at `opengwas.io`, redirect `http://` to
    `https://`, and redirect `beta.opengwas.io` there.
-4. **Server:** leave `api.opengwas.io` as it is. Users still sign in and create
+5. **Server:** leave `api.opengwas.io` as it is. Users still sign in and create
    their tokens there.
-5. Run the checks below against `https://opengwas.io`.
-6. Redirect `blog.opengwas.io` to `/news/` only once its posts and the package
+6. Run the checks below against `https://opengwas.io`.
+7. Redirect `blog.opengwas.io` to `/news/` only once its posts and the package
    documentation under it have somewhere to go. It isn't needed on the day.
 
-**To go back:** point `opengwas.io` at the legacy site again, and set
-`LEGACY_URL` back to `https://opengwas.io`. Nothing is deleted by the switch, and
-the dataset redirects are temporary (302), so browsers don't remember them.
+**To go back:** serve the legacy site at `opengwas.io` again, set
+`OPENGWAS_LEGACY_URL` back to `https://opengwas.io`, serve the new site at
+`beta.opengwas.io` instead of redirecting it, and undo the change in step 1.
+Nothing is deleted by the switch. Make the beta redirect temporary (302), as the
+site's own are, so browsers don't remember it.
 
 ## 4. 31 March
 
 - **Sign-in must have moved first.** Tokens come from the legacy system at
   `api.opengwas.io`. If it is switched off before the new portal issues tokens,
   nobody can get one.
-- **Server:** set `LEGACY_URL` to empty. Old dataset links then get the page that
+- **Server:** set `OPENGWAS_LEGACY_URL` to empty (`OPENGWAS_LEGACY_URL=`, not unset). Old dataset links then get the page that
   explains legacy IDs.
 
 ## Checks

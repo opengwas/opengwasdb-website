@@ -57,10 +57,11 @@ server {
     }
     error_page 404 /404.html;
 
-    # Other addresses the legacy site had.
-    location = /policies/eula { return 301 /legal/terms/; }
-    location = /policies/privacy { return 301 /legal/privacy/; }
-    location = /policies/service-description { return 301 /legal/service-description/; }
+    # Other addresses the legacy site had. Temporary redirects, so that browsers
+    # don't remember them if the site has to go back.
+    location = /policies/eula { return 302 /legal/terms/; }
+    location = /policies/privacy { return 302 /legal/privacy/; }
+    location = /policies/service-description { return 302 /legal/service-description/; }
     location = /data/gwasinfo/gwasinfo.json {
         if ($legacy) { return 302 $legacy$request_uri; }
     }

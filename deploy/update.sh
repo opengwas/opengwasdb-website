@@ -42,17 +42,38 @@ want=$(git rev-parse "origin/$BRANCH")
 catalogue=$(readlink -f "$CATALOG/current")
 built=$(cat "$BASE/.built" 2>/dev/null || true)
 # Send the release being served to the public server, laid out as it is here, and
-# switch to it in one rename. Files that haven't changed since the last release
-# are hard-linked there, not sent again (so their times are left alone). If this fails, the next run tries again without rebuilding.
+# switch to it in one rename. It is uploaded to incoming/ and only moved into
+# releases/ once complete, so every folder there is whole. Files that haven't
+# changed are hard-linked to the last release's (so their times are left alone).
+# If this fails, the next run tries again without rebuilding.
 send() {
   [ -n "$REMOTE" ] || return 0
   local release host dir
   release=$(basename "$(readlink "$BASE/www/site")")
   [ "$(cat "$BASE/.sent" 2>/dev/null || true)" = "$REMOTE $release" ] && return 0
+  # These go into commands on the public server, so allow only plain names.
+  if ! [[ "$REMOTE" =~ ^[A-Za-z0-9._@-]+:/[A-Za-z0-9._/-]+$ && "$release" =~ ^[A-Za-z0-9._-]+$ ]]; then
+    say "OPENGWAS_WEB_REMOTE must be user@host:/path, with no spaces or quotes"
+    return 1
+  fi
   host=${REMOTE%%:*} dir=${REMOTE#*:}
-  ssh -o BatchMode=yes "$host" "mkdir -p '$dir/releases'"
-  rsync -rlp --checksum --delete --link-dest=../../site/ "$BASE/www/site/" "$host:$dir/releases/$release/"
-  ssh -o BatchMode=yes "$host" "cd '$dir' && ln -sfn 'releases/$release' site.next && mv -T site.next site && ls -1dt releases/*/ | grep -vF '/$release/' | tail -n +2 | xargs -r rm -rf --"
+  local ssh=(ssh -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
+  "${ssh[@]}" "$host" "mkdir -p $dir/releases $dir/incoming"
+  rsync -rlp --checksum --delete --timeout=300 -e "${ssh[*]}" --link-dest=../site/ "$BASE/www/site/" "$host:$dir/incoming/"
+  "${ssh[@]}" "$host" bash -s -- "$dir" "$release" <<'REMOTE_SCRIPT'
+set -eu
+cd "$1"
+previous=$(basename "$(readlink site || true)")
+if [ -d "releases/$2" ]; then rm -rf incoming; else mv incoming "releases/$2"; fi
+ln -sfn "releases/$2" site.next
+mv -T site.next site
+# Keep this release and the one it replaced, for rollback; delete older ones.
+if [ "$previous" != "$2" ]; then
+  for r in releases/*; do
+    case "$r" in "releases/$2" | "releases/$previous") ;; *) rm -rf -- "$r" ;; esac
+  done
+fi
+REMOTE_SCRIPT
   echo "$REMOTE $release" > "$BASE/.sent"
   say "sent $release to $host"
 }

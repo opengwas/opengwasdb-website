@@ -13,7 +13,7 @@ You need a commercial licence to use OpenGWAS for commercial purposes. To ask wh
 
 ## Each dataset's own terms
 
-A licence from us doesn't replace the terms set by whoever produced a dataset. It is up to you to check that your use is allowed. If a dataset's licence doesn't allow commercial use, a commercial user needs the owner's permission. The [service description](/legal/service-description/) says more. Where the catalogue records a dataset's licence, its analysis page shows it. Many are not recorded yet, so check with the original source.
+A licence from us doesn't replace the terms set by whoever produced a dataset. It is up to you to check that your use is allowed. If a dataset's licence doesn't allow commercial use, a commercial user needs the owner's permission. Under the [current service description](https://opengwas.io/policies/service-description), commercial users also need the original provider's permission before using the OpenGWAS API to access datasets marked as Restricted Access. Where the catalogue records a dataset's licence, its analysis page shows it. Many are not recorded yet, so check with the original source.
 
 ## Software
 
