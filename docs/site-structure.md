@@ -313,8 +313,7 @@ that isn't true or available yet.
   can't link to them.
 - **Every FinnGen Analysis is "Not yet assigned" an ancestry** in the
   catalogue, so the FinnGen Store page says so.
-- **Tool statuses marked "To be confirmed"** in `data/tools.yaml`: ieugwaspy
-  with the new stores, and gwasglue2 and the Genotype-Phenotype Map with the
+- **Tool statuses marked "To be confirmed"** in `data/tools.yaml`: gwasglue2 and the Genotype-Phenotype Map with the
   legacy API.
 
 ## Not decided

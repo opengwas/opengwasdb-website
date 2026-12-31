@@ -1,7 +1,7 @@
 """python -m sitegen build | serve | check
 
 The catalogue defaults to $OPENGWAS_CATALOG, or else the OpenGWAS server's
-copy at /data/opengwasdb/stores/catalog. Elsewhere, point it at the small
+copy at /data/opengwasdb/stores-0.4.0/catalog. Elsewhere, point it at the small
 test catalogue: --catalog tests/fixtures/catalog
 """
 import argparse
@@ -13,7 +13,7 @@ from .build import ROOT, build
 from .check import check
 from .serve import serve
 
-DEFAULT_CATALOG = os.environ.get("OPENGWAS_CATALOG", "/data/opengwasdb/stores/catalog")
+DEFAULT_CATALOG = os.environ.get("OPENGWAS_CATALOG", "/data/opengwasdb/stores-0.4.0/catalog")
 
 
 def main(argv=None):

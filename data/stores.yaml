@@ -44,6 +44,14 @@ stores:
     title: GWAS Catalog harmonised studies, European
     short: GWAS Catalog, European
     source: GWAS Catalog
+  OGS-00032:
+    title: GWAS Catalog harmonised studies, East Asian
+    short: GWAS Catalog, East Asian
+    source: GWAS Catalog
+  OGS-00033:
+    title: GWAS Catalog harmonised studies, African
+    short: GWAS Catalog, African
+    source: GWAS Catalog
   OGS-00012:
     title: Million Veteran Program, European
     short: MVP, European

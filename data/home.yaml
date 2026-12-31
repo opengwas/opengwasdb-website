@@ -49,16 +49,16 @@ demo:
   # Filled in per query: count, time
   result: "{{ count }} associations in {{ time }}."
   fine: >-
-    Median of warm-cache runs on one server, on the published imputed release
+    Median of warm-cache runs on one server, on an earlier imputed build of
     `{{ id }}`, measured {{ measured }}. Times include imputed values.
 
 imputed:
   title: Imputed, and marked as imputed
   # Filled in: imputed, genome_wide
   body: |-
-    Each genome-wide store is completed against an LD reference panel matched to its ancestry, so analyses from different studies line up on the same variants. Every imputed value is flagged, and any query can ask for observed values only.
+    Most genome-wide stores are completed against an LD reference panel matched to their ancestry, so analyses from different studies line up on the same variants. Every imputed value is flagged, and any query can ask for observed values only.
 
-    So far {{ imputed }} of {{ genome_wide }} genome-wide analyses are imputed. The rest are observed-only for now.
+    So far {{ imputed }} of {{ genome_wide }} genome-wide analyses are imputed. The rest are observed-only.
   before: As published
   after: In the store
   key: [Observed, Imputed, Missing]
@@ -67,9 +67,10 @@ size:
   title: About a tenth of the size
   # Filled in: min_ratio, max_ratio, count_word, source_total, store_total
   body: >-
-    Imputed genome-wide stores are {{ min_ratio }} to {{ max_ratio }} times
-    smaller than the files they were built from, even with the imputed values
-    added. Across these {{ count_word }}, {{ source_total }} of source files
+    When first measured, our imputed genome-wide stores were {{ min_ratio }} to
+    {{ max_ratio }} times smaller than the files they were built from, even with
+    the imputed values added. They have since been rebuilt, and new measurements
+    will follow. Across these {{ count_word }}, {{ source_total }} of source files
     became {{ store_total }}: small enough to keep whole on your own disk or
     cluster.
   # Filled in per Store: source, store, ratio
@@ -98,7 +99,7 @@ ways:
     - status: In progress
       tone: progress
       title: From your analysis tools
-      text: TwoSampleMR, ieugwasr, gwasglue2 and the Genotype-Phenotype Map are moving to the new stores.
+      text: TwoSampleMR, gwasglue2 and the Genotype-Phenotype Map are moving to the new stores, with new R and Python packages.
       link: {text: See the tools, href: /tools/}
 
 routes:
