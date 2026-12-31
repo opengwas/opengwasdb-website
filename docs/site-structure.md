@@ -70,7 +70,7 @@ The footer contains:
 Each page lists its blocks in order, with where the content comes from.
 Content comes from three kinds of source:
 
-- **the catalogue**, read from `catalog.sqlite` in the browser or at build time;
+- **the catalogue**, read from `catalog.sqlite` at build time or on request;
 - **numbers worked out from the catalogue at build time** and written into the
   pages, so no page needs the SQL engine just to show a count;
 - **hand-written** Markdown or YAML.
@@ -133,8 +133,8 @@ Built (decision 13).
     Analysis or Sample size heading sorts by it, one way only: the way its
     index reads. 25 per page, with the request kept in the address so it can
     be shared.
-  - Runs over `catalog.sqlite` in the browser through HTTP range requests
-    (decision 7), with plain JavaScript rather than DataTables.
+  - Asks the site's own app for each page of results (decision 18), with plain
+    JavaScript rather than DataTables.
   - The first page is in the HTML, so the page shows results before, or
     without, JavaScript.
   - On a phone or an upright tablet the table becomes result cards, and its
@@ -250,7 +250,7 @@ has a version, an effective date and links to its previous versions.
 
 | Input | Producer | Used by |
 |---|---|---|
-| `catalog.sqlite`, at an immutable versioned URL | `opengwasdb-stores` `pixi run catalog` | Data search (browser); Analysis and Store pages (build) |
+| `catalog.sqlite`, at an immutable versioned URL | `opengwasdb-stores` `pixi run catalog` | Data search and Analysis pages (on request); Store pages (build) |
 | `current` pointer: version id plus URL | The catalogue publish step | Every page that reads the catalogue |
 | Benchmark record per Store: source and store bytes, median query times per shape, date, commit, the build it was measured on | `opengwasdb` benchmark reports (today ad hoc, in `docs/benchmark-output/`), collected into `data/benchmarks.json` on the server | Home query demo and size comparison; Store pages |
 | Markdown posts and pages; `tools.yaml` | Hand-written in this repo | News, about, licensing, transition, tools |
@@ -303,10 +303,6 @@ assembly, MVP and eQTLGen licences).
 Found while building the skeleton. Each is something the site says, or needs,
 that isn't true or available yet.
 
-- **The server must serve the catalogue files for range requests** (decision
-  13). That means `Accept-Ranges: bytes`, no gzip on `.sqlite`, and
-  `application/wasm` for the `.wasm` file. Check with a real request after
-  deployment.
 - **"Available now" for local use** needs a pip or conda release of
   `opengwasdb` and a way to download a store (decision 11).
 - **The benchmark reports have no public address**, so the demo's fine print

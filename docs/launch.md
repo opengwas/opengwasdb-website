@@ -6,9 +6,11 @@ What to do to put the site on the public internet, in order. Dates are from
 
 ## Where it runs
 
-The site is built on the OpenGWAS build server in Bristol, because the catalogue
-is there. `deploy/update.sh` then sends each release to the public server, which
-serves plain files. The public server never needs to reach Bristol.
+The site runs on the OpenGWAS server in Bristol, beside the catalogue: nginx, and
+a small app that makes Analysis pages and search results on request (decision 18).
+The public server, which already serves opengwas.io, passes visitors' requests on
+to it and keeps copies of the pages they open. If Bristol doesn't answer, visitors
+still get those copies; searches and pages with no copy fail until it is back.
 
 | | Beta | From 25 January 2027 | From 31 March 2027 |
 |---|---|---|---|
@@ -18,34 +20,24 @@ serves plain files. The public server never needs to reach Bristol.
 | `OPENGWAS_LEGACY_URL` | `https://opengwas.io` | `https://legacy.opengwas.io` | empty |
 
 `OPENGWAS_LEGACY_URL` is where old dataset links go. Set it in the environment, or
-an `.env` file, that `docker compose` reads, then run `docker compose up -d`
-again. If the rules are copied into openresty instead, it is `${LEGACY_URL}` in
-the template. **It must never be the address the new site is served at,** or
-those links redirect to themselves.
+an `.env` file, that `docker compose` reads in Bristol, then run
+`docker compose up -d` again. **It must never be the address the new site is served
+at,** or those links redirect to themselves.
 
 ## 1. Beta
 
-1. **Server:** make a folder for the site, such as `/srv/opengwas-website`, and a
-   user that can write there and nowhere else. Give it the build server's public
-   SSH key. On the build server, connect once by hand as the user cron runs as, and
-   check the server's host key, because the scheduled job can't answer that prompt.
-2. **Server:** point DNS for `beta.opengwas.io` at the server, and get a
+1. In Bristol, put the scheduled job back (`deploy/README.md`) and let it publish.
+   Then start both containers from the hosting checkout. In that order, because the
+   app runs from the new release; releases from before it can't be rolled back to.
+2. **University IT:** give the site an `https://` address that reaches port 8080
+   on that server, as the Data API has for its own port, and allow the public
+   server to use it. Nothing else outside the University needs port 8080.
+3. **Server:** point DNS for `beta.opengwas.io` at the public server, and get a
    certificate that covers it.
-3. **Server:** serve the folder, either by running the container in `deploy/`
-   with `OPENGWAS_WEB_ROOT` set to it, behind the existing proxy, or by copying
-   the rules in `deploy/site.conf.template` into the existing openresty. For a
-   container behind a proxy on the same machine, set `OPENGWAS_WEB_BIND=127.0.0.1`,
-   so that port 8080 isn't open to everyone. The
-   proxy must pass `Range` headers through, must not compress `.sqlite`, and
-   should use HTTP/2.
-4. On the build server, put the scheduled job back, with the public server added:
-
-   ```text
-   */5 * * * * OPENGWAS_WEB_REMOTE=user@host:/srv/opengwas-website /data/opengwasdb/website/repo/deploy/update.sh >> /data/opengwasdb/website/logs/update.log 2>&1
-   ```
-
-   Add `OPENGWAS_WEB_SERVER=native` if the internal preview isn't run by Docker.
-5. Run the checks below against `https://beta.opengwas.io`.
+4. **Server:** add `deploy/public-proxy.conf.example`, with the name from step 2
+   (without `https://`) as `ORIGIN` and `beta.opengwas.io` as `SITE`.
+5. Run the checks below against `https://beta.opengwas.io`. Then stop the Bristol
+   web container for a minute, and check that a page you have opened still loads.
 
 ## 2. Before 25 January
 
@@ -85,7 +77,7 @@ those links redirect to themselves.
      ! grep -qi noindex <<<"$page" && echo ready || echo "not ready"
    ```
 
-3. **Server:** check that `legacy.opengwas.io` works, then set
+3. **Server:** check that `legacy.opengwas.io` works. Then, in Bristol, set
    `OPENGWAS_LEGACY_URL` to `https://legacy.opengwas.io`.
 4. **Server:** serve the new site at `opengwas.io`, redirect `http://` to
    `https://`, and redirect `beta.opengwas.io` there.
@@ -107,8 +99,8 @@ site's own are, so browsers don't remember it.
 - **Sign-in must have moved first.** Tokens come from the legacy system at
   `api.opengwas.io`. If it is switched off before the new portal issues tokens,
   nobody can get one.
-- **Server:** set `OPENGWAS_LEGACY_URL` to empty (`OPENGWAS_LEGACY_URL=`, not unset). Old dataset links then get the page that
-  explains legacy IDs.
+- **Server:** set `OPENGWAS_LEGACY_URL` to empty (`OPENGWAS_LEGACY_URL=`,
+  not unset). Old dataset links then get the page that explains legacy IDs.
 
 ## Checks
 
@@ -119,10 +111,10 @@ curl -sI $U/ | head -1                                    # 200
 curl -s -o /dev/null -w '%{http_code}\n' $U/nope          # 404
 curl -sI $U/datasets/ieu-a-2 | grep -i '^HTTP\|^location' # 302 to the legacy site
 curl -sI $U/policies/eula | grep -i '^location'           # /legal/terms/
-V=$(curl -s $U/data/ | grep -o '/data/catalog/[0-9a-f]*/catalog.sqlite' | head -1)
-curl -s -o /dev/null -D- -H 'Range: bytes=0-99' -H 'Accept-Encoding: gzip' $U$V
-#   206, 100 bytes, no Content-Encoding
-curl -sI $U/assets/vendor/sql.js-httpvfs/sql-wasm.wasm | grep -i '^content-type'  # application/wasm
+curl -s "$U/data/search.json?q=asthma" | head -c 200          # {"total":…,"rows":[…
+A=$(curl -s $U/data/ | grep -o '/data/analyses/[^"]*/' | head -1)
+curl -sI $U$A | head -1                                   # 200
+curl -sI $U/.app/assets.json | head -1                    # 404
 ```
 
 Then search for a trait on the Data page, in a browser.

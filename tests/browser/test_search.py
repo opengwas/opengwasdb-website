@@ -9,7 +9,6 @@ catalogue directly, through Python's SQLite.
 import functools
 import http.server
 import re
-import shutil
 import sqlite3
 import threading
 from pathlib import Path
@@ -32,28 +31,10 @@ def ask(sql, *args):
     return db.execute(sql, args).fetchall()
 
 
-def without_browse_indexes(tmp):
-    """A copy of the test catalogue without its two covering indexes, which the
-    page then does without (decision 13). The catalogue has built them since
-    opengwasdb-stores#452 (its ADR 0041)."""
-    root = tmp / "catalog"
-    shutil.copytree(FIXTURE, root, symlinks=True)
-    db = sqlite3.connect((root / "current" / "catalog.sqlite").resolve())
-    db.execute("drop index analyses_browse_by_label")
-    db.execute("drop index analyses_browse_by_sample_size")
-    db.commit()
-    db.execute("vacuum")
-    db.close()
-    return root
-
-
-# Every test runs against the catalogue as published, and without the covering indexes.
-@pytest.fixture(scope="module", params=["as published", "without browse indexes"])
-def base(request, tmp_path_factory):
-    tmp = tmp_path_factory.mktemp("browser")
-    catalog = FIXTURE if request.param == "as published" else without_browse_indexes(tmp)
-    out = tmp / "_site"
-    build(catalog, out)
+@pytest.fixture(scope="module")
+def base(tmp_path_factory):
+    out = tmp_path_factory.mktemp("browser") / "_site"
+    build(FIXTURE, out)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(out)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_address[1]}"
@@ -133,11 +114,35 @@ def test_filters_sort_and_counts_agree_with_the_catalogue(page):
     assert option.endswith(f"({n_eur:,})")
 
 
-def test_impossible_combinations_say_so_without_a_query(page):
+def test_impossible_combinations_say_so(page):
     page.goto(page.base + "/data/?tissue=whole_blood&outcome=binary")
     page.wait_for_function(BUSY)
     assert status(page) == "No analyses match these filters."
     assert shown_ids(page) == []
+
+
+def test_a_result_leads_to_the_analysis_page(page):
+    page.goto(page.base + "/data/")
+    (first, *_) = shown_ids(page)
+    page.click("[data-rows] tr:first-child td.an a")
+    assert page.inner_text(".page-head .lede") == first
+
+
+def test_a_failed_search_says_so_and_the_next_one_works(page):
+    page.goto(page.base + "/data/")
+    page.route("**/data/search.json*", lambda r: r.fulfill(status=503, body="<html>"))
+    page.click("[data-sort=name]")
+    page.wait_for_function(BUSY)
+    assert "isn't available" in status(page)
+    page.unroute("**/data/search.json*")
+    page.reload()
+    assert shown_ids(page) == [r[0] for r in ask("select id from listed_analyses order by analysis_label, id limit 25")]
+
+
+def test_a_page_past_the_end_says_so(page):
+    page.goto(page.base + "/data/?page=99999999999")
+    assert shown_ids(page) == []
+    assert status(page) == "No more analyses."
 
 
 def test_the_back_button_restores_the_previous_results(page):

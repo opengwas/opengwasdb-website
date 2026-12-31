@@ -1,0 +1,154 @@
+"""The pages made on request, asked of a site built from the small test catalogue."""
+import json
+import re
+import shutil
+import sqlite3
+from io import BytesIO
+from pathlib import Path
+
+import pytest
+
+from sitegen import app as app_module
+from sitegen.app import App, match
+from sitegen.build import build
+from sitegen.check import check
+
+FIXTURE = Path(__file__).parent / "fixtures" / "catalog"
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory):
+    out = tmp_path_factory.mktemp("app") / "_site"
+    build(FIXTURE, out)
+    return out
+
+
+@pytest.fixture(scope="module")
+def app(site):
+    return App(site)
+
+
+def ask(sql, *args):
+    db = sqlite3.connect(f"file:{(FIXTURE / 'current' / 'catalog.sqlite').resolve()}?mode=ro", uri=True)
+    return db.execute(sql, args).fetchall()
+
+
+def get(app, url, method="GET", **headers):
+    path, _, query = url.partition("?")
+    seen = {}
+    environ = {"REQUEST_METHOD": method, "PATH_INFO": path, "QUERY_STRING": query, "wsgi.input": BytesIO(), **headers}
+    body = b"".join(app(environ, lambda status, hs: seen.update(status=int(status[:3]), headers=dict(hs))))
+    return seen["status"], seen["headers"], body
+
+
+def found(app, query):
+    status, _, body = get(app, "/data/search.json?" + query)
+    assert status == 200, body
+    r = json.loads(body)
+    return [f"{a['store_id']}:{a['analysis_id']}" for a in r["rows"]], r["total"]
+
+
+def test_every_listed_analysis_has_a_page_and_is_in_the_sitemap(app, site):
+    analyses = ask("select store_id, analysis_id from listed_analyses")
+    sitemap = (site / "sitemap-1.xml").read_text()
+    for store, analysis in analyses:
+        status, headers, body = get(app, f"/data/analyses/{store}/{analysis}/")
+        assert status == 200 and headers["Content-Type"].startswith("text/html")
+        assert f"<code>{store}:{analysis}</code>" in body.decode()
+        assert f"/data/analyses/{store}/{analysis}/</loc>" in sitemap
+    assert not (site / "data/analyses").exists()
+
+
+def test_unknown_addresses_get_the_sites_404_page(app, site):
+    ((store, analysis),) = ask("select store_id, analysis_id from listed_analyses limit 1")
+    for path in ("/data/analyses/OGS-99999/x/", f"/data/analyses/{store}/nope/", f"/data/analyses/{store}/", "/data/analyses/",
+                 f"/data/analyses/{store}/{analysis}/more/", "/data/analyses/%/'/"):
+        status, _, body = get(app, path)
+        assert (status, body) == (404, (site / "404.html").read_bytes()), path
+
+
+def test_a_missing_slash_redirects_and_other_methods_are_refused(app):
+    ((store, analysis),) = ask("select store_id, analysis_id from listed_analyses limit 1")
+    url = f"/data/analyses/{store}/{analysis}/"
+    status, headers, _ = get(app, url[:-1])
+    assert (status, headers["Location"]) == (301, url)
+    assert get(app, url, "POST")[0] == 405
+    status, headers, body = get(app, url, "HEAD")
+    assert status == 200 and int(headers["Content-Length"]) > 1000 and body == b""
+
+
+def test_an_unchanged_page_is_not_sent_again(app):
+    ((store, analysis),) = ask("select store_id, analysis_id from listed_analyses limit 1")
+    url = f"/data/analyses/{store}/{analysis}/"
+    etag = get(app, url)[1]["ETag"]
+    assert get(app, url, HTTP_IF_NONE_MATCH=etag)[::2] == (304, b"")
+    assert get(app, url, HTTP_IF_NONE_MATCH='W/"other"')[0] == 200
+
+
+def test_every_filter_and_sort_agrees_with_the_catalogue(app):
+    orders = {"size": "sample_size desc, id desc", "name": "analysis_label, id"}
+    for key, col in app_module.FILTERS.items():
+        for (value,) in ask(f"select distinct {col} from listed_analyses"):
+            for sort, order in orders.items():
+                ids = [r[0] for r in ask(f"select id from listed_analyses where {col} is ? order by {order}", value)]
+                assert found(app, f"{key}={'none' if value is None else value}&sort={sort}") == (ids[:25], len(ids))
+
+
+def test_pages_join_up(app):
+    ids = [r[0] for r in ask("select id from listed_analyses order by sample_size desc, id desc")]
+    pages = [found(app, f"page={p}")[0] for p in (1, 2, 3, 4)]
+    assert sum(pages, []) == ids and pages[3] == []
+
+
+def test_words_are_searched_with_and_without_filters(app):
+    ((label, store),) = ask("select analysis_label, store_id from listed_analyses where analysis_label glob '[A-Z][a-z][a-z][a-z]*' limit 1")
+    word = re.match(r"[A-Za-z]+", label).group(0)
+    sql = "select a.id from analysis_search s join analyses a on a.rowid = s.rowid where analysis_search match ? and a.listed = 1"
+    everywhere = {r[0] for r in ask(sql, f'"{word}"*')}
+    in_store = {r[0] for r in ask(sql + " and a.store_id = ?", f'"{word}"*', store)}
+    assert everywhere and in_store
+    for sort in ("", "&sort=name", "&sort=size", "&sort=relevance"):
+        ids, total = found(app, f"q={word}{sort}")
+        assert (set(ids), total) == (everywhere, len(everywhere))
+        ids, total = found(app, f"q={word}&store={store}{sort}")
+        assert (set(ids), total) == (in_store, len(in_store))
+
+
+def test_nothing_typed_reaches_sqlite_as_syntax(app):
+    assert match('a "b" OR c*') == '"a" "b" "OR" "c"*'
+    assert match(" -_\"' ") == ""
+    for q in ('%22', "NEAR(a+b)", "analysis_label:x", "'; drop table analyses; --", "a%00b", "*", "%F0%9F%A7%AC"):
+        assert get(app, f"/data/search.json?q={q}")[0] == 200, q
+
+
+def test_bad_requests_say_so(app):
+    for query in ("page=0", "page=x", "page=-1", "sort=nope", "sort=relevance", "&".join(f"a{i}=1" for i in range(50))):
+        status, headers, body = get(app, "/data/search.json?" + query)
+        assert status == 400 and json.loads(body)["error"], query
+    assert found(app, "tissue=nowhere") == ([], 0)
+    assert found(app, "page=99999999999") == ([], 52)
+
+
+def test_a_search_for_words_is_paged_only_so_far(app, monkeypatch):
+    ids, total = found(app, "q=a&page=2")
+    assert ids and total > 25
+    monkeypatch.setattr(app_module, "MAX_DEPTH", 25)
+    assert found(app, "q=a&page=2") == ([], total)
+    assert found(app, "page=2")[0]
+
+
+def test_a_search_that_takes_too_long_is_stopped(app, monkeypatch):
+    monkeypatch.setattr(app_module, "QUERY_SECONDS", -1)
+    slow = "with recursive n(i) as (select 1 union all select i + 1 from n where i < 10000000) select count(*) from n"
+    monkeypatch.setattr(app, "search", lambda params: app.ask(slow, []))
+    status, _, body = get(app, "/data/search.json?q=a")
+    assert status == 503 and "too long" in json.loads(body)["error"]
+
+
+def test_the_link_check_covers_pages_made_on_request(site, tmp_path):
+    copy = tmp_path / "_site"
+    shutil.copytree(site, copy)
+    assert check(copy) == []
+    template = copy / ".app/templates/analysis.html"
+    template.write_text(template.read_text().replace('href="/data/"', 'href="/nowhere/"'))
+    assert any("/data/analyses/" in p and "/nowhere/" in p for p in check(copy))

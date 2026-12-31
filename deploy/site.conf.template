@@ -4,11 +4,12 @@
 #
 #   ${WEB_ROOT}     the folder holding the built site, at ${WEB_ROOT}/site
 #   ${LISTEN_PORT}  the port to listen on
+#   ${APP_SOCKET}   the socket of the app that makes pages on request (deploy/wsgi.py)
 #   ${LEGACY_URL}   where the legacy site is, such as https://legacy.opengwas.io,
 #                   or empty once it is retired
 #
 # What the site needs from its server is listed in CONTRIBUTING.md
-# ("Publishing") and decisions 8, 12, 13 and 14.
+# ("Publishing") and decisions 8, 12, 14 and 18.
 
 server {
     listen ${LISTEN_PORT};
@@ -21,12 +22,24 @@ server {
     # proxy or a container's port mapping would otherwise get wrong.
     absolute_redirect off;
 
-    # Compress text. Never the catalogue: the Data page reads it in byte ranges,
-    # and refuses a compressed file (decision 13). .sqlite is not a listed type.
+    # Compress text, but not the catalogue: .sqlite is not a listed type.
     gzip on;
     gzip_min_length 1024;
     gzip_types text/css application/javascript application/json application/xml
-               application/atom+xml image/svg+xml text/plain application/wasm;
+               application/atom+xml image/svg+xml text/plain;
+
+    # Analysis pages and the Data page's search are made on request. The app sends
+    # its own Cache-Control. If it can't be reached, say so; the rest still works.
+    location ~ ^/data/(analyses/|search\.json$) {
+        proxy_pass http://unix:${APP_SOCKET};
+        proxy_set_header Host $http_host;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 30s;
+    }
+    error_page 502 504 =503 /503.html;
+
+    # What the app runs from (sitegen/app.py), not for visitors.
+    location ^~ /.app/ { return 404; }
 
     # Pages: revalidate every time, so a rebuild shows at once.
     location / {

@@ -112,6 +112,8 @@ Agreed. The catalogue should **store** the values the front page needs:
 
 ### 7. Datasets page reads the catalogue SQLite directly
 
+_Partly replaced by decision 18._
+
 - **SQLite was chosen so the website can use it directly**, for example
   DataTables with server-side-style pagination.
 - *Feasibility, checked against the 2026-11-01 catalogue:*
@@ -239,6 +241,8 @@ Agreed. The catalogue should **store** the values the front page needs:
 
 ### 12. Site generator and publishing
 
+_Partly replaced by decision 18._
+
 - **Python and Jinja, run with pixi**, as the opengwasdb repos are. A small
   build (`sitegen/`) turns Markdown, a few YAML files and the Analysis Catalog
   into plain HTML. It builds about 35,000 pages in about 20 seconds.
@@ -267,6 +271,8 @@ Agreed. The catalogue should **store** the values the front page needs:
     in `site-structure.md`).
 
 ### 13. Data page search
+
+_Partly replaced by decision 18._
 
 - **Library: sql.js-httpvfs 0.8.12**, approved on 2026-11-02 and vendored in
   `static/vendor/`.
@@ -424,6 +430,8 @@ Agreed. The catalogue should **store** the values the front page needs:
 
 ### 17. The beta, the switch and old links
 
+_Partly replaced by decision 18._
+
 - **Production is the server that already serves opengwas.io** (settles decision
   14). Bristol builds and sends it each release. The steps are in
   [`launch.md`](launch.md).
@@ -433,6 +441,39 @@ Agreed. The catalogue should **store** the values the front page needs:
   yet in force, until the University has reviewed them.
 - **Tokens still come from the legacy service** at `api.opengwas.io` until
   sign-in moves to the new system.
+
+### 18. Analysis pages and search are made on request, and the site runs in Bristol
+
+- **Decided 2026-12-31.** The catalogue is heading for millions of Analyses, and one
+  file per Analysis would grow with it. Replaces the parts of decisions 7, 12, 13
+  and 17 about pages built in advance, search in the browser, and sending releases
+  to the public server.
+- **A small read-only app** (`sitegen/app.py`) fills in `templates/analysis.html`
+  for the Analysis asked for, and answers the Data page's search at
+  `/data/search.json`. Every other page is still a file, made by the build.
+  - Addresses, page design and the sitemap are unchanged.
+  - A search still running after 5 seconds is stopped.
+  - The build puts the app's code, templates and settings in the release, in
+    `.app/`. Switching the site link, forwards or back, switches pages, code and
+    catalogue together.
+- **The site runs on the OpenGWAS server in Bristol,** where the catalogue is, as the
+  Data API does. The public server passes requests on and keeps copies of pages in
+  case Bristol doesn't answer. The site now depends on that server, which also runs
+  the Store builds, so the app has its own processor and memory limits.
+- **Measured 2026-12-31** on that server, with the catalogue copied up to 1,033,162
+  Analyses (1.2 GB):
+
+  | | One file per Analysis | On request |
+  |---|---:|---:|
+  | Build and link check | about 23 minutes (scaled from 54 s for 39,737) | 14 s |
+  | Files in a release | about 1 million | 135 |
+
+  - Most searches took under 100 ms. The broadest, single letters matching hundreds
+    of thousands of Analyses, took up to 0.9 s.
+  - In the browser, one search would have fetched 60 to 240 pieces of the file, 2
+    to 8 MB in all.
+- **Still grows with the catalogue:** each release holds a copy of every catalogue
+  version's files, about 1.2 GB per version at a million Analyses.
 
 ## Still open
 

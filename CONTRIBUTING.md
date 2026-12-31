@@ -19,8 +19,7 @@ data/
   benchmarks.json query timings and sizes for the home page (generated, see below)
 templates/        page layouts (Jinja)
 static/           CSS, JavaScript, fonts and images, served under /assets/
-  vendor/         third-party code, unchanged, with its licence and source
-sitegen/          the build
+sitegen/          the build, and the app that makes Analysis pages and search results
 tests/            tests, and a small copy of the catalogue for them
 ```
 
@@ -128,14 +127,14 @@ this except HTTPS):
 - the site's 404 page for missing pages, and `/datasets/404.html` for missing
   pages under `/datasets/` (decision 8);
 - `http://` redirected to `https://` (decision 9);
-- the catalogue files under `/data/catalog/` served for range requests:
-  keep-alive or HTTP/2, `Accept-Ranges: bytes`, no gzip on `.sqlite`, and
-  `application/wasm` for `.wasm` (decision 13).
+- the app that makes Analysis pages and search results on request, for
+  `/data/analyses/` and `/data/search.json`, and nothing served from `/.app/`
+  (decision 18).
 
 ## Licence
 
 By contributing, you agree that your contribution is licensed as described in
 the CLA you signed. The website's code and text are released under
-GPL-3.0-only ([LICENSE](LICENSE)). Third-party code under `static/vendor/`
-and the fonts under `static/fonts/` keep their own licences. The data in the Analysis Catalog comes from many
+GPL-3.0-only ([LICENSE](LICENSE)). The fonts under `static/fonts/` keep their
+own licence. The data in the Analysis Catalog comes from many
 sources and keeps each source's terms; the licence here does not cover it.

@@ -16,23 +16,23 @@ import os
 import shutil
 import sys
 import time
-from datetime import datetime, timezone
+from itertools import batched, chain
 from pathlib import Path
 
 import jinja2
-import yaml
 from markupsafe import Markup
 
 from . import content, fmt
+from .app import MAX_DEPTH, PER_PAGE
 from .catalog import Catalog
+from .render import environment, load_data, name_stores
 
 ROOT = Path(__file__).resolve().parent.parent
 SITEMAP_CHUNK = 40_000          # the sitemap protocol allows 50,000 URLs per file
-SEARCH_PAGE = 25                # results per page on the Data page
 NUMBER_WORDS = "zero one two three four five six seven eight nine ten".split()
 # Files from each catalogue version that are published for download, and what they are.
 PUBLISHED = {
-    "catalog.sqlite": "The whole catalogue as one SQLite file. The Data page searches this file.",
+    "catalog.sqlite": "The whole catalogue as one SQLite file.",
     "analyses.tsv.gz": "Every listed analysis, one per row, as tab-separated text.",
     "stores.tsv": "Every store release, one per row.",
     "changes.tsv": "What this version added, changed or removed.",
@@ -81,38 +81,16 @@ class Site:
     def __init__(self, catalog_root: Path, out: Path, drafts: bool = False, root: Path = ROOT):
         self.root, self.out, self.drafts = Path(root), Path(out), drafts
         self.catalog = Catalog(catalog_root)
-        self.data = {name: yaml.safe_load((self.root / "data" / f"{name}.yaml").read_text())
-                     for name in ("site", "home", "stores", "tools", "ld")}
+        self.data = load_data(self.root)
         self.bench = json.loads((self.root / "data" / "benchmarks.json").read_text())
         self.urls: list[str] = []
         self.text_env = jinja2.Environment(undefined=jinja2.StrictUndefined)
-        self.env = self._env()
+        # Each asset's address carries a hash of its content, so it can be cached for good.
+        self.assets = {p.relative_to(self.root / "static").as_posix(): hashlib.md5(p.read_bytes()).hexdigest()[:8]
+                       for p in (self.root / "static").rglob("*") if p.is_file()}
+        self.env = environment(self.root, self.data["site"], self.assets)
 
     # ---- helpers -------------------------------------------------------
-
-    def _env(self) -> jinja2.Environment:
-        env = jinja2.Environment(
-            loader=jinja2.FileSystemLoader(self.root / "templates"),
-            autoescape=jinja2.select_autoescape(["html", "xml"]),
-            undefined=jinja2.StrictUndefined, trim_blocks=True, lstrip_blocks=True)
-        env.filters.update(
-            nf=fmt.nf, fdate=fmt.fdate, isodate=fmt.isodate, fms=fmt.fms, fbytes=fmt.fbytes, fsize=fmt.fsize,
-            label=lambda code, kind: fmt.label(kind, code), ancestry=fmt.ancestry,
-            recorded=fmt.recorded, nf_rec=lambda v: fmt.recorded(v, fmt.nf),
-            bytes_rec=lambda v: fmt.recorded(v, fmt.fbytes), date_rec=lambda v: fmt.recorded(v, fmt.fdate),
-            real_rec=lambda v: fmt.recorded(v, repr),
-            label_rec=lambda v, kind: fmt.recorded(v, lambda x: fmt.label(kind, x)),
-            bp_rec=lambda v: fmt.recorded(v, lambda x: f"{fmt.nf(x)} bp"),
-            ancestry_rec=lambda v: fmt.recorded(v, fmt.ancestry),
-            md=lambda s: Markup(content.markdown(s)), md_inline=lambda s: Markup(content.markdown_inline(s)))
-        hashes = {p.relative_to(self.root / "static").as_posix(): hashlib.md5(p.read_bytes()).hexdigest()[:8]
-                  for p in (self.root / "static").rglob("*") if p.is_file()}
-        env.globals.update(
-            site=self.data["site"],
-            asset=lambda path: f"/assets/{path}?v={hashes[path]}",
-            absolute=lambda url: self.data["site"]["base_url"].rstrip("/") + url,
-            now=datetime.now(timezone.utc))
-        return env
 
     def fill(self, text: str, **values) -> str:
         """Fill the {{ placeholders }} in a piece of editable text."""
@@ -126,16 +104,6 @@ class Site:
         path.write_text(tpl.render(url=url, **ctx), encoding="utf-8")
         if listed and url.endswith("/"):
             self.urls.append(url)
-
-    def store_names(self, stores: list[dict]) -> None:
-        names, colours = self.data["stores"]["stores"], self.data["stores"]["sources"]
-        for s in stores:
-            n = names.get(s["id"])
-            if n is None:
-                print(f"warning: {s['id']} is not in data/stores.yaml; using its catalogue label", file=sys.stderr)
-                n = {"title": s["label"], "short": s["label"], "source": "Other"}
-            s.update(title=n["title"], short=n["short"], source=n["source"],
-                     colour=colours.get(n["source"], "sand"))
 
     # ---- page groups ---------------------------------------------------
 
@@ -245,8 +213,8 @@ class Site:
     def publish_catalogue(self) -> dict:
         """Publish every catalogue version's files at /data/catalog/<version>/.
 
-        A version's files never change, so a page that is reading one version keeps
-        working while a newer one is published (decision 7). /data/catalog/current.json
+        A version's files never change, so a script or paper can point at exactly the
+        version it used (decision 7). /data/catalog/current.json
         names the current version and its files, for scripts.
         """
         current = self.catalog.dir.name
@@ -278,11 +246,11 @@ class Site:
         }, indent=1) + "\n")
         return {"version": current, "files": published[current]}
 
-    def search(self, stores: dict, download: dict) -> dict:
+    def search(self, stores: dict) -> dict:
         """What the Data page's search needs: its filters, the first page of results
         (so the page shows something before, or without, JavaScript), and the
         settings for static/js/catalogue-search.js."""
-        cat, asset = self.catalog, self.env.globals["asset"]
+        cat = self.catalog
         facets = [[("none" if v is None else v) for v in row[:-1]] + [row[-1]] for row in cat.facets()]
         dims = []
         for i, (key, col, name, kind) in enumerate([
@@ -310,26 +278,24 @@ class Site:
                 values.sort(key=lambda x: (x["v"] == "none", -x["n"]))
             else:
                 values.sort(key=lambda x: x["v"])
-            dims.append({"key": key, "col": col, "label": name, "index": f"analyses_by_{col}", "values": values})
+            dims.append({"key": key, "label": name, "values": values})
         config = {
-            "catalog": download["files"]["catalog.sqlite"]["url"],
-            "worker": asset("vendor/sql.js-httpvfs/sqlite.worker.js"),
-            "wasm": asset("vendor/sql.js-httpvfs/sql-wasm.wasm"),
-            # Results per page, and the catalogue's SQLite page size: each range request
-            # fetches whole pages.
-            "perPage": SEARCH_PAGE, "dbPageSize": cat.page_size(),
-            "facets": facets, "total": sum(r[-1] for r in facets),
-            "dims": [{k: d[k] for k in ("key", "col", "label", "index")} | {"values": [{"v": v["v"], "label": v["label"]} for v in d["values"]]} for d in dims],
+            "perPage": PER_PAGE, "maxDepth": MAX_DEPTH, "facets": facets,
+            "dims": [{"key": d["key"], "values": [{"v": v["v"], "label": v["label"]} for v in d["values"]]} for d in dims],
             "stores": {sid: {"short": s["short"], "colour": s["colour"]} for sid, s in stores.items()},
             "ancestry": {k: fmt.ancestry(k) for k in fmt.ANCESTRY},
             "labels": {k: fmt.LABELS[k] for k in ("trait_class", "outcome_type", "tissue")},
-            # Covering indexes, if the catalogue has them (decision 13); otherwise
-            # the single-column indexes every catalogue has.
-            "browseIndexes": {"name": "analyses_browse_by_label", "size": "analyses_browse_by_sample_size"},
-            "plainIndexes": {"name": "analyses_by_analysis_label", "size": "analyses_by_sample_size"},
         }
-        return {"dims": dims, "rows": cat.browse(SEARCH_PAGE),
+        return {"dims": dims, "rows": cat.browse(PER_PAGE),
                 "config": json.dumps(config, separators=(",", ":")).replace("</", "<\\/")}
+
+    def write_app(self) -> None:
+        """Put what sitegen/app.py runs from in the site's .app/ folder. The web server never serves it."""
+        app = self.tmp / ".app"
+        for name in ("templates", "data"):
+            shutil.copytree(self.root / name, app / name)
+        shutil.copytree(Path(__file__).parent, app / "sitegen", ignore=shutil.ignore_patterns("__pycache__"))
+        (app / "assets.json").write_text(json.dumps(self.assets))
 
     # ---- the build -----------------------------------------------------
 
@@ -344,7 +310,7 @@ class Site:
         cat = self.catalog
         meta, totals = cat.meta(), cat.totals()
         stores = cat.stores()
-        self.store_names(stores)
+        name_stores(stores, self.data["stores"])
         by_id = {s["id"]: s for s in stores}
         self.env.globals.update(catalog=meta, totals=totals)
 
@@ -360,7 +326,7 @@ class Site:
         self.write("/", "home.html", section="home", home=self.home(totals, by_id, meta),
                    updates=[n for n in news if n["kind"] == "catalogue"][:3])
 
-        # Data: the catalogue, each Store Release and each Analysis
+        # Data: the catalogue and each Store Release. Analysis pages are made on request (sitegen/app.py).
         download = self.publish_catalogue()
         ld = cat.ld_resources()
         words = self.data["ld"]
@@ -374,7 +340,7 @@ class Site:
             ld_groups = [{**k, "rows": [r for r in ld if r["kind"] == k["kind"]]}
                          for k in words["kinds"] if any(r["kind"] == k["kind"] for r in ld)]
         self.write("/data/", "data.html", section="data", stores=stores, ancestry=cat.ancestry(), download=download,
-                   search=self.search(by_id, download), ld_groups=ld_groups, ld_words=words)
+                   search=self.search(by_id), ld_groups=ld_groups, ld_words=words)
         # The LD resources were once a page of their own; they are now the Data page's LD tab.
         self.write("/data/ld/", "redirect.html", listed=False, to="/data/#ld")
         if ld is not None:
@@ -390,13 +356,6 @@ class Site:
             self.write(f"/data/stores/{s['id']}/", "store.html", section="data", store=s, archive=archives.get(s["id"]),
                        licences=cat.licences(s["id"]), ancestry=cat.ancestry(s["id"]),
                        analyses=cat.analyses(s["id"], limit=25))
-        analysis_tpl = self.env.get_template("analysis.html")
-        n_analyses = 0
-        for a in cat.analyses():
-            self.write(f"/data/analyses/{a['store_id']}/{a['analysis_id']}/", analysis_tpl,
-                       section="data", a=a, store=by_id[a["store_id"]])
-            n_analyses += 1
-
         # Tools
         tools = []
         for t in self.data["tools"]:
@@ -425,12 +384,17 @@ class Site:
 
         # Error pages, sitemap, robots
         self.write("/404.html", "404.html", listed=False, section="")
+        self.write("/503.html", "503.html", listed=False, section="")
         self.write("/datasets/404.html", "datasets_404.html", listed=False, section="")
-        chunks = [self.urls[i:i + SITEMAP_CHUNK] for i in range(0, len(self.urls), SITEMAP_CHUNK)]
-        for i, chunk in enumerate(chunks, 1):
-            self.write(f"/sitemap-{i}.xml", "sitemap.xml", listed=False, urls=chunk)
-        self.write("/sitemap.xml", "sitemap_index.xml", listed=False, files=[f"/sitemap-{i}.xml" for i in range(1, len(chunks) + 1)])
+        urls = chain(self.urls, (f"/data/analyses/{s}/{a}/" for s, a in cat.analysis_ids()))
+        sitemaps = []
+        for chunk in batched(urls, SITEMAP_CHUNK):
+            sitemaps.append(f"/sitemap-{len(sitemaps) + 1}.xml")
+            self.write(sitemaps[-1], "sitemap.xml", listed=False, urls=chunk)
+        self.write("/sitemap.xml", "sitemap_index.xml", listed=False, files=sitemaps)
         (self.tmp / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {self.env.globals['absolute']('/sitemap.xml')}\n")
+
+        self.write_app()
 
         # Swap the new site into place
         old = self.out.with_name(f"{self.out.name}.old-{os.getpid()}")
@@ -439,7 +403,7 @@ class Site:
             self.out.rename(old)
         self.tmp.rename(self.out)
         shutil.rmtree(old, ignore_errors=True)
-        return {"pages": len(self.urls), "analyses": n_analyses, "stores": len(stores),
+        return {"pages": len(self.urls), "analyses": totals["analyses"], "stores": len(stores),
                 "catalogue": meta["version"], "seconds": round(time.monotonic() - t0, 1)}
 
 

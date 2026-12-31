@@ -1,0 +1,57 @@
+# For the public server: pass opengwas.io to the server that runs the site, and
+# keep answering from copies if that server doesn't (docs/launch.md).
+#
+# Replace ORIGIN with the name the site's server is reached at, without https://,
+# and SITE with the public name: beta.opengwas.io, then opengwas.io. This goes inside http { }.
+
+proxy_cache_path /var/cache/opengwas-site levels=1:2 keys_zone=opengwas_site:20m
+                 max_size=5g inactive=30d use_temp_path=off;
+limit_req_zone $binary_remote_addr zone=opengwas_search:10m rate=5r/s;
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name SITE;
+    # ssl_certificate and ssl_certificate_key go here.
+
+    gzip on;
+    gzip_min_length 1024;
+    gzip_proxied any;
+    gzip_types text/css application/javascript application/json application/xml
+               application/atom+xml image/svg+xml text/plain;
+
+    proxy_ssl_server_name on;
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 3;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;  # the system's list
+    proxy_set_header Host ORIGIN;
+    proxy_set_header Accept-Encoding "";   # one copy of each page; compressed above
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 30s;
+
+    # Copies are used for a minute, so a new release shows within about a minute.
+    # After that a copy is used only while a fresh one is fetched, or if the site's
+    # server fails. Visitors' browsers still check for a new page every time.
+    proxy_cache opengwas_site;
+    proxy_cache_key $request_uri;
+    proxy_cache_valid 200 301 1m;
+    proxy_ignore_headers Cache-Control Expires;
+    proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+    proxy_cache_background_update on;
+    proxy_cache_lock on;
+
+    location / {
+        proxy_pass https://ORIGIN;
+    }
+    location = /data/search.json {
+        limit_req zone=opengwas_search burst=20 nodelay;
+        limit_req_status 429;
+        proxy_pass https://ORIGIN;
+    }
+    # The catalogue's files are large and rarely downloaded: pass them through.
+    location ~ ^/data/catalog/[0-9a-f]+/ {
+        proxy_cache off;
+        proxy_max_temp_file_size 0;
+        proxy_pass https://ORIGIN;
+    }
+}

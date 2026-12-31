@@ -27,11 +27,16 @@ class Catalog:
         self.dir = current.resolve()
         self.db = _open(self.dir / "catalog.sqlite")
 
+    @classmethod
+    def at(cls, version: Path) -> "Catalog":
+        """One version's folder, without the rest of the catalogue root."""
+        self = cls.__new__(cls)
+        self.root, self.dir = None, Path(version)
+        self.db = _open(self.dir / "catalog.sqlite")
+        return self
+
     def _rows(self, sql: str, *args) -> list[dict]:
         return [dict(r) for r in self.db.execute(sql, args)]
-
-    def page_size(self) -> int:
-        return self.db.execute("pragma page_size").fetchone()[0]
 
     def meta(self) -> dict:
         m = {r["key"]: r["value"] for r in self._rows("select key, value from catalog_meta")}
@@ -88,6 +93,20 @@ class Catalog:
         return self._rows(
             """select license as licence, count(*) as n from listed_analyses
                where store_id = ? group by 1 order by n desc""", store_id)
+
+    def analysis(self, id: str) -> dict | None:
+        rows = self._rows("select * from listed_analyses where id = ?", id)
+        return rows[0] if rows else None
+
+    def analysis_ids(self):
+        """Every listed Analysis as (store_id, analysis_id), one at a time."""
+        return self.db.execute("select store_id, analysis_id from listed_analyses order by id")
+
+    def sample(self, store_id: str, n: int) -> list[str]:
+        """About n of a Store's analysis_ids: the first, the last and some evenly between."""
+        ids = [r[0] for r in self.db.execute(
+            "select analysis_id from listed_analyses where store_id = ? order by id", (store_id,))]
+        return sorted({ids[round(i * (len(ids) - 1) / (n - 1))] for i in range(n)}) if ids else []
 
     def analyses(self, store_id: str | None = None, limit: int | None = None) -> list[dict]:
         where, args = ("where store_id = ?", [store_id]) if store_id else ("", [])

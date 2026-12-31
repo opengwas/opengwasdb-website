@@ -28,6 +28,24 @@ jobs:
         run: pixi run build --catalog tests/fixtures/catalog
       - name: Check internal links
         run: pixi run check
+      - name: Run the site in its containers
+        run: |
+          mkdir -p www/releases && mv _site www/releases/a && ln -s releases/a www/site
+          export OPENGWAS_WEB_ROOT="$PWD/www"
+          docker compose -f deploy/compose.yaml up -d --build
+          page=$(grep -o '/data/analyses/[^"]*/' www/site/data/index.html | head -1)
+          for i in $(seq 30); do curl -sf -o /dev/null "localhost:8080$page" && break; sleep 1; done
+          curl -sSf "localhost:8080$page" | grep -q '<h2>Trait</h2>'
+          curl -sSf "localhost:8080/data/search.json" | grep -q '"total":52'
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/.app/assets.json)" = 404
+          # A new release: the app follows the link by itself.
+          cp -r www/releases/a www/releases/b
+          sed -i 's|<h2>Trait</h2>|<h2>Second release</h2>|' www/releases/b/.app/templates/analysis.html
+          ln -sfn releases/b www/next && mv -T www/next www/site && sleep 6
+          curl -sSf "localhost:8080$page" | grep -q 'Second release'
+      - name: Container logs
+        if: failure()
+        run: docker compose -f deploy/compose.yaml logs
       - name: Install headless Chromium
         run: pixi run -e browser python -m playwright install --with-deps chromium
       - name: Test the Data page search in a browser
