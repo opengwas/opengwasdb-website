@@ -32,6 +32,13 @@
       <ul class="plain">
       {% for l in licences %}<li>{{ l.licence or "Not recorded yet" }}: {{ l.n | nf }} {{ "analysis" if l.n == 1 else "analyses" }}</li>{% endfor %}
       </ul>
+      {% if exclusions %}
+      <h2>Analyses left out</h2>
+      <p class="intro">{% set n = exclusions | sum(attribute="n") %}{{ n | nf }} {{ "analysis is" if n == 1 else "analyses are" }} not in this release, for {{ "this reason" if exclusions | length == 1 else "these reasons" }}.</p>
+      <ul class="plain" role="list">
+      {% for x in exclusions %}<li>{{ x.reason | label("exclusion") }}: {{ x.n | nf }}</li>{% endfor %}
+      </ul>
+      {% endif %}
       {% if archive %}{{ m.archive(archive) }}{% endif %}
     </section>
     <aside>

@@ -88,8 +88,10 @@
         {% set divided = a.original_sd is not none and a.original_sd_method in ("source_provided", "estimated_from_source_maf", "estimated_from_reference_maf", "estimated_from_beta_distribution") %}
         {# Store builds fill in "sd" where the source gave no unit. An SD this far from 1 says the effects were in other units. #}
         {% set doubtful = divided and a.original_effect_scale == "sd" and not 0.5 <= a.original_sd <= 2 %}
-        <dt>Original scale</dt><dd>{{ (none if doubtful else a.original_effect_scale | label("effect_scale")) or "Not recorded" }}</dd>
-        {% if note == "per SD, estimated from Z-scores" %}<dt>Rescaling</dt><dd>Effects per SD were estimated from the source's Z-scores</dd>
+        {% set converted = a.corrections | converted_from if a.corrections is defined and a.stored_effect_scale == "log_or" else none %}
+        <dt>Original scale</dt><dd>{{ converted or (none if doubtful else a.original_effect_scale | label("effect_scale")) or "Not recorded" }}</dd>
+        {% if converted %}<dt>Rescaling</dt><dd>Converted to log odds ratios per allele</dd>
+        {% elif note == "per SD, estimated from Z-scores" %}<dt>Rescaling</dt><dd>Effects per SD were estimated from the source's Z-scores</dd>
         {% elif divided %}<dt>{{ "Trait SD" if a.original_sd_method == "source_provided" else "Estimated SD" }}</dt><dd>{{ a.original_sd | sig }} <span class="muted">({{ "implied by the study's standard errors" if note else a.original_sd_method | label("sd_method") }})</span></dd>
         <dt>Rescaling</dt><dd>Effects and standard errors were divided by this SD</dd>
         {% elif a.original_sd_method == "declared_standardised" %}<dt>Rescaling</dt><dd>None: the source gives effects in SD units</dd>
@@ -97,5 +99,29 @@
       </dl>
     </section>
   </div>
+
+  {% if a.eaf_orientation is defined %}
+  <div class="cols">
+    <section>
+      <h2>Checks</h2>
+      <dl class="facts">
+        <dt>Allele frequencies</dt><dd>{% if a.eaf_orientation == "passed" %}{{ m.passed() }}<p class="dd-note">Compared with a reference, they show no sign of being for the wrong allele.</p>
+        {%- elif a.eaf_orientation == "unverified" %}{{ m.unchecked() }}<p class="dd-note">The study gave no frequencies that could be compared reliably with a reference.</p>
+        {%- else %}Not recorded{% endif %}</dd>
+        <dt>Effects</dt><dd>{% if a.effect_consistency == "passed" %}{{ m.passed() }}<p class="dd-note">In the variants sampled, p-values worked out from the effects and standard errors are typically close to the study's own. This cannot show a wrong direction, or a wrong scale that both share.</p>
+        {%- elif a.effect_consistency == "skipped" %}{{ m.unchecked() }}{% if a.effect_consistency_reason %}<p class="dd-note">{{ a.effect_consistency_reason | label("no_effect_check") }}</p>{% endif %}
+        {%- else %}Not recorded{% endif %}</dd>
+        {% if a.completion_median_pearson_r is not none %}<dt>Imputation fit</dt><dd>{{ "%.2f" | format(a.completion_median_pearson_r) }} <span class="muted">(median correlation)</span><p class="dd-note">Between observed Z-scores, adjusted for sample size where needed, and the imputation model's, across blocks of the genome, at variants used to fit the model. It does not test the imputed values.</p></dd>{% endif %}
+      </dl>
+    </section>
+    <section>
+      <h2>Corrections and conversions</h2>
+      <dl class="facts">
+        {% if a.lifted_from %}<dt>Genome build</dt><dd>Converted from {{ a.lifted_from }} to GRCh38</dd>{% endif %}
+        <dt>Corrections</dt><dd>{% for words in a.corrections | corrections %}<p>{{ words }}.</p>{% else %}None recorded{% endfor %}</dd>
+      </dl>
+    </section>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

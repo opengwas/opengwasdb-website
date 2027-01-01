@@ -201,6 +201,53 @@ def test_pages_say_what_their_layout_means(app, site):
         assert said in (site / f"data/stores/{store}/index.html").read_text()
 
 
+def test_checks_and_corrections_show_when_the_catalogue_has_them(app, site, tmp_path):
+    """They are newer than the fixture (opengwasdb-stores #424), so they are added to a copy of it."""
+    columns = ("eaf_orientation", "effect_consistency", "effect_consistency_reason", "completion_median_pearson_r",
+               "corrections", "lifted_from")
+    values = [("passed", "passed", None, 0.926, "reverse_effects correct_sd", "GRCh37"),
+              ("unverified", "skipped", "no_source_p_value", None, "a_new_code", None), (None,) * 6,
+              ("passed", "passed", None, None, "linear_0_1", None)]
+    shutil.copytree(FIXTURE, tmp_path / "catalog", symlinks=True)
+    with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
+        has = {r[1] for r in db.execute("pragma table_info(analyses)")}
+        for column in columns:
+            if column not in has:
+                db.execute(f"alter table analyses add column {column}")
+        ids = [r[0] for r in db.execute("select id from listed_analyses join stores using (store_id) "
+                                        "where completion_state = 'reference_completed' order by id limit 4")]
+        db.executemany(f"update analyses set {', '.join(c + ' = ?' for c in columns)} where id = ?",
+                       [(*v, id) for v, id in zip(values, ids)])
+        db.execute("update analyses set stored_effect_scale = 'log_or', original_effect_scale = 'log_or', "
+                   "original_sd = null, original_sd_method = 'binary_trait' where id = ?", ids[3:])
+        db.execute("drop table if exists exclusions")
+        db.execute("create table exclusions (store_id text, reason text, n_analyses integer)")
+        store = ids[0].split(":")[0]
+        db.executemany("insert into exclusions values (?, ?, ?)", [
+            (store, "mis_scaled_z", 4), (store, "removed_in_increment_0001", 2), (store, "removed_in_increment_0002", 1100)])
+    build(tmp_path / "catalog", tmp_path / "_site")
+    new = App(tmp_path / "_site")
+    section = lambda html: html.split("<h2>Checks</h2>")[1]
+    done, unable, blank = (section(get(new, f"/data/analyses/{id.replace(':', '/')}/")[2].decode()) for id in ids[:3])
+    assert done.count("Passed") == 2 and "Could not be checked" not in done
+    assert "0.93 " in done and "Converted from GRCh37 to GRCh38" in done
+    assert "so they were reversed.</p><p>An earlier release divided" in done
+    assert "Passed" not in unable and unable.count("Could not be checked") == 2 and "no usable p-values from the study" in unable and "no frequencies that could be compared" in unable
+    assert "Another correction (a new code)." in unable and "Imputation fit" not in unable and "Genome build" not in unable
+    assert "Passed" not in blank and blank.count("Not recorded") == 2 and "None recorded" in blank
+    # The catalogue's original scale is the one after a conversion, which the page must not call the source's.
+    converted = get(new, f"/data/analyses/{ids[3].replace(':', '/')}/")[2].decode()
+    assert "<dt>Original scale</dt><dd>Difference in risk, from a linear model" in converted
+    assert "<dt>Rescaling</dt><dd>Converted to log odds ratios per allele</dd>" in converted and "<dd>None</dd>" not in converted
+    page = (tmp_path / "_site" / f"data/stores/{store}/index.html").read_text()
+    assert "1,106 analyses are not in this release" in page
+    assert page.index("Removed after a later review: 1,102") < page.index("Implausible Z-scores: 4")
+    # A catalogue from before them says nothing of them.
+    if "corrections" not in has:
+        assert "<h2>Checks</h2>" not in get(app, f"/data/analyses/{ids[0].replace(':', '/')}/")[2].decode()
+        assert "Analyses left out" not in (site / f"data/stores/{store}/index.html").read_text()
+
+
 def test_a_breakdown_gathers_the_small_groups():
     def of(**shares):
         return [(g["name"], round(g["share"], 4)) for g in mixture({f"ancestry_prop_{c}": shares.get(c, 0) for c in MIXTURE})]

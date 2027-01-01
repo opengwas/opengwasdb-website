@@ -96,6 +96,15 @@ class Catalog:
             """select license as licence, count(*) as n from listed_analyses
                where store_id = ? group by 1 order by n desc""", store_id)
 
+    def exclusions(self, store_id: str) -> list[dict]:
+        """How many studies a Store left out, by reason, most first; none in an older catalogue."""
+        if not self._rows("select 1 from sqlite_master where type = 'table' and name = 'exclusions'"):
+            return []
+        return self._rows(
+            """select case when reason like 'removed\\_in\\_increment\\_%' escape '\\' then 'removed_on_review' else reason end as reason,
+                      sum(n_analyses) as n
+               from exclusions where store_id = ? group by 1 order by n desc, 1""", store_id)
+
     def analysis(self, id: str) -> dict | None:
         rows = self._rows("select * from listed_analyses where id = ?", id)
         return rows[0] if rows else None
