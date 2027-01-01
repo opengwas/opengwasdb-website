@@ -30,7 +30,7 @@ def svg(blob: bytes | None, layout: dict | None) -> str | None:
     top = max(line * 1.6, max(bins) / layout["steps"] * 1.04)
     paths, past, start = ["", ""], [], 0
     for chromosome, n in enumerate(slices):
-        if max(bins[start:start + n]) >= round(line * layout["steps"]):
+        if max(bins[start:start + n]) / layout["steps"] >= line:
             past.append(layout["chromosomes"][chromosome][0])
         at = start
         while at < start + n:
