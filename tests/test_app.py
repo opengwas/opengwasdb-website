@@ -118,7 +118,7 @@ def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(
     new = App(tmp_path / "_site")
     html = page(new, a)
     assert "<dd>7,600,000 " in html and "<dd>8,900,000 " in html and "summary statistics imputation" in html and "7 at p" in html
-    assert re.search(r'<a href="/data/ld/OGL-\d+/">Panel A and B</a>', html) and "Imputed variants use the panel's" in html
+    assert re.search(r'<a href="/data/ld/OGL-\d+/">Panel A and B</a>', html) and "Imputed variants use the imputation panel's" in html
     assert "<dd>23,500 " in html and "divided by this SD" in html
     assert "<dt>Observed variants</dt>" not in page(new, b)
     assert re.search(r"1,200 at p.*3,400 at p.*56,000 at p", html)
@@ -147,7 +147,7 @@ def test_a_frequency_source_shows_in_a_catalogue_without_counts(tmp_path):
     build(tmp_path / "catalog", tmp_path / "_site")
     new = App(tmp_path / "_site")
     pages = [get(new, f"/data/analyses/{id.replace(':', '/')}/")[2].decode() for id in ids]
-    assert "<dd>From the study</dd>" in pages[0] and "<dd>From a reference panel" in pages[1]
+    assert "<dd>From the study. Imputed variants use the imputation panel's.</dd>" in pages[0] and "<dd>From a reference panel" in pages[1]
 
 
 def test_an_sd_has_three_significant_figures():
