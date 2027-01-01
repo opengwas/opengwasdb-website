@@ -57,8 +57,8 @@ ways:
       title: On your own machine
       text: Download a store once and query it as often as you like, on a laptop or a cluster.
       code: |-
-        opengwasdb query-phewas \
-          OGS-00009.opengwasdb rs7412
+        ogquery phewas rs7412 \
+          -s OGS-00009.opengwasdb
     - status: Coming soon
       tone: soon
       title: Through the platform
