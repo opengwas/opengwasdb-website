@@ -23,7 +23,7 @@ def environment(root: Path, site: dict, assets: dict) -> jinja2.Environment:
         undefined=jinja2.StrictUndefined, trim_blocks=True, lstrip_blocks=True)
     env.filters.update(
         nf=fmt.nf, sig=fmt.sig, fdate=fmt.fdate, isodate=fmt.isodate, fms=fmt.fms, fbytes=fmt.fbytes, fsize=fmt.fsize,
-        label=lambda code, kind: fmt.label(kind, code), ancestry=fmt.ancestry,
+        label=lambda code, kind: fmt.label(kind, code), ancestry=fmt.ancestry, mixture=fmt.mixture,
         recorded=fmt.recorded, nf_rec=lambda v: fmt.recorded(v, fmt.nf),
         bytes_rec=lambda v: fmt.recorded(v, fmt.fbytes), date_rec=lambda v: fmt.recorded(v, fmt.fdate),
         real_rec=lambda v: fmt.recorded(v, repr),

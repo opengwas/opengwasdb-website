@@ -12,7 +12,7 @@ import pytest
 from sitegen import app as app_module
 from sitegen.app import App, match
 from sitegen.build import build
-from sitegen.fmt import sig
+from sitegen.fmt import LABELS, MIXTURE, mixture, sig
 from sitegen.check import check
 
 FIXTURE = Path(__file__).parent / "fixtures" / "catalog"
@@ -171,6 +171,44 @@ def test_an_sd_far_from_one_contradicts_an_original_scale_in_sd_units(tmp_path):
         build(tmp_path / "catalog", tmp_path / f"_site{n}")
         html = get(App(tmp_path / f"_site{n}"), f"/data/analyses/{id.replace(':', '/')}/")[2].decode()
         assert f"<dt>Original scale</dt><dd>{shown}</dd>" in html, (sd, method, scale)
+
+
+def test_an_ancestry_breakdown_shows_when_the_catalogue_has_one(tmp_path, app):
+    shutil.copytree(FIXTURE, tmp_path / "catalog", symlinks=True)
+    shares = {"AFR": 0.8074, "AMR": 0.0027, "EAS": 0.0, "EUR": 0.1535, "MID": 0.0, "NAF": 0.0264, "SAS": 0.0100}
+    with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
+        have = {r[1] for r in db.execute("pragma table_info(analyses)")}
+        for code in shares:
+            if f"ancestry_prop_{code}" not in have:
+                db.execute(f"alter table analyses add column ancestry_prop_{code}")
+        ids = [r[0] for r in db.execute("select id from listed_analyses order by id limit 2")]
+        db.execute("update analyses set " + ", ".join(f"ancestry_prop_{c} = {v}" for c, v in shares.items()) + " where id = ?", ids[:1])
+        db.execute("update analyses set " + ", ".join(f"ancestry_prop_{c} = null" for c in shares) + " where id = ?", ids[1:])
+    build(tmp_path / "catalog", tmp_path / "_site")
+    new = App(tmp_path / "_site")
+    pages = [get(new, f"/data/analyses/{id.replace(':', '/')}/")[2].decode() for id in ids]
+    assert re.findall(r'aria-hidden="true"></span>([A-Z][^<]+%)</li>', pages[0]) == [
+        "African 81%", "European 15%", "North African 3%", "South Asian 1%"]
+    assert "Ancestry breakdown" not in pages[1]
+
+
+def test_pages_say_what_their_layout_means(app, site):
+    rows = ask("select s.layout, s.store_id, min(a.analysis_id) from stores s join listed_analyses a using (store_id) group by s.store_id")
+    assert {layout for layout, _, _ in rows} == set(LABELS["layout_meaning"])
+    for layout, store, analysis in rows:
+        said = f'<dt>Layout</dt><dd>{layout.capitalize()}<p class="dd-note">{LABELS["layout_meaning"][layout]}</p></dd>'
+        assert said in get(app, f"/data/analyses/{store}/{analysis}/")[2].decode()
+        assert said in (site / f"data/stores/{store}/index.html").read_text()
+
+
+def test_a_breakdown_gathers_the_small_groups():
+    def of(**shares):
+        return [(g["name"], round(g["share"], 4)) for g in mixture({f"ancestry_prop_{c}": shares.get(c, 0) for c in MIXTURE})]
+    assert of(EUR=1.0) == [("European", 1.0)]
+    assert of(EUR=0.995, AFR=0.005) == [("European", 0.995)]
+    assert of(EUR=0.9960, AFR=0.0040) == [("European", 0.996)]
+    assert of(EUR=0.97, AFR=0.0099, AMR=0.0099, EAS=0.0102) == [("European", 0.97), ("East Asian", 0.0102), ("Other", 0.0198)]
+    assert mixture({"id": "an older catalogue"}) == []
 
 
 def test_unknown_addresses_get_the_sites_404_page(app, site):

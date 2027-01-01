@@ -9,10 +9,20 @@ ANCESTRY = {
     "SAS": "South Asian", "META": "Multi-ancestry meta-analysis", "unassigned": "Not yet assigned",
 }
 
+# The groups an estimated breakdown is made of, in the order of their colours. AMR's reference is South American.
+MIXTURE = {"EUR": "European", "AFR": "African", "AMR": "South American", "EAS": "East Asian", "SAS": "South Asian",
+           "MID": "Middle Eastern", "NAF": "North African"}
+
 # Plain-English labels for coded catalogue values. Anything missing falls back
 # to the code with underscores turned into spaces.
 LABELS = {
     "layout": {"dense": "Dense", "ragged": "Ragged", "hybrid": "Hybrid"},
+    # What each layout means for someone reading an Analysis. The definitions are in opengwasdb's CONTEXT.md.
+    "layout_meaning": {
+        "dense": "Every analysis in this store shares one list of variants, with a value or a gap for each.",
+        "ragged": "Each analysis keeps its own list of variants, so the lists can differ between analyses.",
+        "hybrid": "Every analysis shares one list of variants, with a value or a gap for each. "
+                  "Variants a study has beyond that list are kept separately, and are never imputed."},
     "completion_state": {"reference_completed": "Imputed (reference-completed)", "observed_only": "Observed values only"},
     "association_coverage": {"gwas": "Genome-wide", "signals_only": "Significant signals only", "cis": "cis-QTL"},
     "sample_size_kind": {"case_control": "Cases and controls", "total": "Total", "variant_level": "Varies by variant"},
@@ -41,6 +51,21 @@ def label(kind: str, code) -> str:
 
 def ancestry(code) -> str:
     return ANCESTRY.get(code or "unassigned", code)
+
+
+def mixture(a: dict) -> list[dict]:
+    """An Analysis's estimated shares of ancestry, largest first; the groups under 1% are one "Other" at the end.
+
+    Empty where the catalogue has no estimate, or is too old to hold any."""
+    shares = {code: a.get(f"ancestry_prop_{code}") for code in MIXTURE}
+    if None in shares.values():
+        return []
+    shown = sorted((code for code in MIXTURE if shares[code] >= 0.01), key=lambda code: -shares[code])
+    rows = [{"code": code.lower(), "name": MIXTURE[code], "share": shares[code]} for code in shown]
+    rest = sum(shares[code] for code in MIXTURE if code not in shown)
+    if round(100 * rest) >= 1:  # as it is written
+        rows.append({"code": "other", "name": "Other", "share": rest})
+    return rows
 
 
 def nf(n) -> str:
