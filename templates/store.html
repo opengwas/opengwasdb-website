@@ -33,9 +33,9 @@
       {% for l in licences %}<li>{{ l.licence or "Not recorded yet" }}: {{ l.n | nf }} {{ "analysis" if l.n == 1 else "analyses" }}</li>{% endfor %}
       </ul>
       {% if exclusions %}
-      <h2>Studies left out</h2>
-      <p class="intro">{{ exclusions | sum(attribute="n") | nf }} studies were considered for this store and left out, for these reasons.</p>
-      <ul class="plain">
+      <h2>Analyses left out</h2>
+      <p class="intro">{{ exclusions | sum(attribute="n") | nf }} analyses are not in this release, for these reasons.</p>
+      <ul class="plain" role="list">
       {% for x in exclusions %}<li>{{ x.reason | label("exclusion") }}: {{ x.n | nf }}</li>{% endfor %}
       </ul>
       {% endif %}

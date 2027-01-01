@@ -201,7 +201,7 @@ def test_pages_say_what_their_layout_means(app, site):
         assert said in (site / f"data/stores/{store}/index.html").read_text()
 
 
-def test_checks_and_corrections_show_when_the_catalogue_has_them(app, tmp_path):
+def test_checks_and_corrections_show_when_the_catalogue_has_them(app, site, tmp_path):
     """They are newer than the fixture (opengwasdb-stores #424), so they are added to a copy of it."""
     columns = ("eaf_orientation", "effect_consistency", "effect_consistency_reason", "completion_median_pearson_r",
                "corrections", "lifted_from")
@@ -229,15 +229,16 @@ def test_checks_and_corrections_show_when_the_catalogue_has_them(app, tmp_path):
     assert done.count("Passed") == 2 and "Could not be checked" not in done
     assert "0.93 " in done and "Converted from GRCh37 to GRCh38" in done
     assert "so they were reversed.</p><p>An earlier release divided" in done
-    assert "Passed" not in unable and unable.count("Could not be checked") == 2 and "gives no p-values" in unable
+    assert "Passed" not in unable and unable.count("Could not be checked") == 2 and "no p-values from the study" in unable
     assert "Another correction (a new code)." in unable and "Imputation fit" not in unable and "Genome build" not in unable
     assert "Passed" not in blank and blank.count("Not recorded") == 2 and "None recorded" in blank
     page = (tmp_path / "_site" / f"data/stores/{store}/index.html").read_text()
-    assert "1,106 studies were considered" in page
-    assert page.index("Removed after a later review: 1,102") < page.index("on different scales: 4")
+    assert "1,106 analyses are not in this release" in page
+    assert page.index("Removed after a later review: 1,102") < page.index("Implausible Z-scores: 4")
     # A catalogue from before them says nothing of them.
     if "corrections" not in has:
         assert "<h2>Checks</h2>" not in get(app, f"/data/analyses/{ids[0].replace(':', '/')}/")[2].decode()
+        assert "Analyses left out" not in (site / f"data/stores/{store}/index.html").read_text()
 
 
 def test_a_breakdown_gathers_the_small_groups():

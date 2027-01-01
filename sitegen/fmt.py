@@ -34,25 +34,25 @@ LABELS = {
                   "estimated_from_reference_maf": "estimated from the study's standard errors and a reference panel's allele frequencies",
                   "estimated_from_beta_distribution": "estimated from the spread of the study's effects"},
     "ancestry_method": {"af_assigned": "Assigned from allele frequencies", "source_fallback": "As reported by the source",
-                        "source_trusted_no_af": "As reported by the source, which gives no allele frequencies",
+                        "source_trusted_no_af": "As reported by the source",
                         "unassigned": "Not yet assigned"},
     "ontology_method": {"source_provided": "Provided by the source", "unmapped": "Not mapped yet"},
     "tissue": {"whole_blood": "Whole blood", "plasma": "Plasma"},
     "trait_class": {"phenotype": "Phenotype", "molecular": "Molecular trait"},
     "outcome_type": {"binary": "Binary", "continuous": "Continuous"},
     # Why the effect check could not be made.
-    "no_effect_check": {"no_source_p_value": "The study's file gives no p-values to compare with.",
-                        "all_se_from_p_value": "The standard errors were worked out from the p-values, so they agree by design.",
+    "no_effect_check": {"no_source_p_value": "There were no p-values from the study to compare with.",
+                        "all_se_from_p_value": "The standard errors were worked out from the p-values, so there was nothing to compare.",
                         "too_few_rows": "Too few variants to compare.",
                         "joint_test_p_value": "The study's p-values are for a different test from its effects."},
     # Why a Store left a study out (the reasons in its bundle's sidecars/exclusions.tsv).
-    "exclusion": {"no_build_eligible_rows": "No variant had both an effect and a standard error",
+    "exclusion": {"no_build_eligible_rows": "Too few usable variants",
                   "ancestry_unassigned": "Ancestry not clear from the allele frequencies",
                   "ancestry_not_eur": "Not the store's ancestry",
-                  "orientation_failure": "Allele frequencies given for the wrong allele",
-                  "not_maf_filtered": "Rare variants not filtered out",
+                  "orientation_failure": "Failed the check of allele or effect direction",
+                  "not_maf_filtered": "No allele frequency filter had been applied",
                   "effect_placeholder_rows": "Placeholder values in place of some effects",
-                  "mis_scaled_z": "Effects and standard errors on different scales",
+                  "mis_scaled_z": "Implausible Z-scores",
                   "effect_consistency_refused": "Effects that disagree with the study's own p-values",
                   "missing_case_control_counts": "Number of cases or controls missing",
                   "resolution_failed": "File could not be processed",
@@ -61,19 +61,23 @@ LABELS = {
 }
 
 
-# What was corrected, by the catalogue's codes: first the repairs of a study's own file, then the corrections of a
-# release we had already published, which say so. Codes for the same thing have the same words.
-_REVERSED = "The study's file gave effects for the other allele, so they were reversed"
-_PER_ALLELE = "Effects per SD of genotype were converted to effects per allele"
-_SE_FROM_P = "Standard errors were recalculated from the study's p-values, as those in its file were not usable"
+# What was corrected, by the catalogue's codes: first the repairs of a study's own file (opengwasdb-stores
+# source_repair.py and ADR 0046), then the corrections of a release we had already published, which say so.
+_LOG_ODDS_PER_ALLELE = "Effects per SD of genotype were converted to log odds ratios per allele"
+_RELABELLED = "An earlier release described the effects incompletely or wrongly. Their values did not change"
 CORRECTIONS = {
-    "reverse_effects": _REVERSED, "reverse_common_allele": _REVERSED, "reverse_swapped_z": _REVERSED,
-    "se_from_p": _SE_FROM_P, "se_from_p_single_cohort": _SE_FROM_P,
-    "per_genotype_sd": _PER_ALLELE, "per_genotype_sd_standardised": _PER_ALLELE, "per_genotype_sd_lmor": _PER_ALLELE,
+    "reverse_effects": "The study's file gave effects for the other allele, so they were reversed",
+    "reverse_common_allele": "The study's file gave effects for the less common allele. They were reversed where needed, "
+                             "and left out where the less common allele was unclear",
+    "reverse_swapped_z": "Z-scores were reversed where the source had swapped the alleles without reversing them",
+    "se_from_p": "Rounded standard errors in the study's file were recalculated from its p-values",
+    "se_from_p_single_cohort": "Standard errors of variants seen in only one cohort were recalculated from their p-values",
+    "per_genotype_sd": "Effects per SD of genotype were converted to effects per allele",
+    "per_genotype_sd_standardised": _LOG_ODDS_PER_ALLELE, "per_genotype_sd_lmor": _LOG_ODDS_PER_ALLELE,
     "linear_0_1": "Effects from a linear model of a yes or no trait were converted to log odds ratios",
     "neff_z_to_log_or": "Effects given as scaled Z-scores were converted to log odds ratios",
     "or_to_log_or": "Odds ratios labelled as effects were converted to log odds ratios",
-    "beta_in_odds_ratio": "Effects labelled as odds ratios in the study's file were read as effects",
+    "beta_in_odds_ratio": "The study's file labelled its effects as odds ratios. They were read as effects, and restored where the source had inverted them",
     "z_to_beta": "Effects were estimated from Z-scores",
     "blank_chromosome_x": "Effects on chromosome X were removed, as the study's file gives them wrongly",
     "divide_sd": "An earlier release gave effects in the study's own units as SD units. They are now divided by an estimated SD",
@@ -81,8 +85,7 @@ CORRECTIONS = {
     "undo_estimate": "An earlier release divided effects that were already in SD units by an estimated SD. This was undone",
     "correct_sd": "An earlier release divided the effects by a wrong estimate of the SD. This was corrected",
     "known_sd": "An earlier release divided the effects by a wrong estimate of the SD. A better-supported SD is now used",
-    "label_only": "An earlier release described the effects wrongly. Their values did not change",
-    "labels_only": "An earlier release described the effects wrongly. Their values did not change",
+    "label_only": _RELABELLED, "labels_only": _RELABELLED,
     "sample_size_only": "An earlier release gave the wrong sample size",
 }
 
