@@ -193,11 +193,14 @@ def test_an_ancestry_breakdown_shows_when_the_catalogue_has_one(tmp_path, app):
     assert "Ancestry breakdown" not in pages[1]
 
 
-def test_pages_say_what_their_layout_means(app, site):
+def test_pages_link_to_what_their_layout_means(app, site):
     rows = ask("select s.layout, s.store_id, min(a.analysis_id) from stores s join listed_analyses a using (store_id) group by s.store_id")
-    assert {layout for layout, _, _ in rows} == set(LABELS["layout_meaning"])
+    help_page = (site / "data" / "analysis-pages" / "index.html").read_text()
+    assert 'id="layout"' in help_page and {layout for layout, _, _ in rows} == {"dense", "ragged", "hybrid"}
     for layout, store, analysis in rows:
-        said = f'<dt>Layout</dt><dd>{layout.capitalize()}<p class="dd-note">{LABELS["layout_meaning"][layout]}</p></dd>'
+        assert f"<strong>{layout.capitalize()}:</strong>" in help_page
+        said = (f'<dt>Layout</dt><dd>{layout.capitalize()}<p class="dd-note">'
+                f'<a href="/data/analysis-pages/#layout">What {layout} means</a></p></dd>')
         assert said in get(app, f"/data/analyses/{store}/{analysis}/")[2].decode()
         assert said in (site / f"data/stores/{store}/index.html").read_text()
 
