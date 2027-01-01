@@ -44,6 +44,6 @@ def test_gpmap_links_only_to_pages_it_has(tmp_path):
 
 def test_the_committed_list_is_whole():
     pages = GPMap(Path(__file__).parents[1]).pages
-    assert all(pages.values())
+    assert len(pages) > 40_000 and all(pages.values())
     assert sum(id.startswith("ENSG") for id in pages) > 10_000 and sum(not id.startswith("ENSG") for id in pages) > 1000
     assert pages["GCST000998"] == "ebi-a-GCST000998" and pages["ENSG00000000419"] == "DPM1"
