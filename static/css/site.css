@@ -141,8 +141,8 @@ td .bean { vertical-align: -2px; }
 
 .manhattan { margin: 0 0 40px; }
 .silhouette { display: block; width: 100%; height: 110px; fill: var(--teal); }
-.silhouette .even { opacity: 0.55; }
-.silhouette .line { fill: none; stroke: var(--muted); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.silhouette .even { opacity: 0.75; }
+.silhouette .line { fill: none; stroke: var(--ink); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 56px; align-items: start; }
 .cols h2 { font-size: var(--s1); margin: 32px 0 12px; }
 .cols > :first-child > h2:first-child, .cols aside > h2:first-child { margin-top: 0; }

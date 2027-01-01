@@ -110,7 +110,8 @@ def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(
     top = 60 / 6 * 1.04 if 60 / 6 * 1.04 > 7.30103 * 1.6 else 7.30103 * 1.6
     assert f'<path d="M0 100V{100 - 1000 / top:.1f}H4V100Z"/><path class="even" d="M6 100V{100 - 400 / top:.1f}H8V100Z"/>' in html
     for id in (b, c):  # one with nothing below the threshold, one with no silhouette
-        assert "<svg class=\"silhouette\"" not in page(new, id) and "<h2>Associations</h2>" not in page(new, id)
+        assert "<svg class=\"silhouette\"" not in page(new, id) and "<dt>All hits</dt>" not in page(new, id)
+    assert 'aria-label="Manhattan plot outline. Peaks reach the line on chromosome 1."' in html
 
 
 def test_unknown_addresses_get_the_sites_404_page(app, site):

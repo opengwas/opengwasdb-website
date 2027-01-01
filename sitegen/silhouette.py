@@ -8,6 +8,8 @@ is left blank rather than drawn as a weak association.
 import math
 import zlib
 
+from .fmt import join_and
+
 WIDTH = 2      # of a slice
 HEIGHT = 100
 LINE = 5e-8
@@ -26,8 +28,10 @@ def svg(blob: bytes | None, layout: dict | None) -> str | None:
     line = -math.log10(LINE)
     # At least room for the line, so an Analysis with no strong hits looks like one.
     top = max(line * 1.6, max(bins) / layout["steps"] * 1.04)
-    paths, start = ["", ""], 0
+    paths, past, start = ["", ""], [], 0
     for chromosome, n in enumerate(slices):
+        if max(bins[start:start + n]) >= round(line * layout["steps"]):
+            past.append(layout["chromosomes"][chromosome][0])
         at = start
         while at < start + n:
             end = at
@@ -39,6 +43,9 @@ def svg(blob: bytes | None, layout: dict | None) -> str | None:
             at = end
         start += n
     width = sum(slices) * WIDTH
-    return (f'<svg class="silhouette" viewBox="0 0 {width} {HEIGHT}" preserveAspectRatio="none" aria-hidden="true">'
+    label = "Manhattan plot outline. " + (
+        f"Peaks reach the line on chromosome{'s' if len(past) > 1 else ''} {join_and(past)}." if past
+        else "No peak reaches the line.")
+    return (f'<svg class="silhouette" viewBox="0 0 {width} {HEIGHT}" preserveAspectRatio="none" role="img" aria-label="{label}">'
             f'<path d="{paths[0]}"/><path class="even" d="{paths[1]}"/>'
             f'<path class="line" d="M0 {HEIGHT - line / top * HEIGHT:.1f}H{width}"/></svg>')
