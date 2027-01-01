@@ -104,9 +104,10 @@ class Catalog:
         rows = self._rows("select value from catalog_meta where key = 'silhouette_layout'")
         return json.loads(rows[0]["value"]) if rows else None
 
-    def silhouette(self, id: str) -> bytes | None:
-        rows = self._rows("select bins from silhouettes where id = ?", id)
-        return rows[0]["bins"] if rows else None
+    def silhouette(self, id: str) -> tuple[bytes, bytes] | None:
+        """Its heights and its clumped hits, a byte of each for every slice, or None when it has none."""
+        rows = self._rows("select bins, leads from silhouettes where id = ?", id)
+        return (rows[0]["bins"], rows[0]["leads"]) if rows else None
 
     def analysis_ids(self):
         """Every listed Analysis as (store_id, analysis_id), one at a time."""

@@ -96,11 +96,12 @@ def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(
         db.execute("update analyses set n_hits_5e8 = null")
         db.execute("""update analyses set n_hits_5e8 = 1200, n_hits_5e6 = 3400, n_hits_5e4 = 56000, n_loci_5e8 = 7,
                       completion_n_imputed_total = 8900000 where id = ?""", (a,))
-        db.execute("create table if not exists silhouettes (id text primary key, bins blob not null)")
-        db.execute("delete from silhouettes")
+        db.execute("drop table if exists silhouettes")
+        db.execute("create table silhouettes (id text primary key, bins blob not null, leads blob not null)")
         db.execute("insert or replace into catalog_meta values ('silhouette_layout', ?)", (json.dumps(layout),))
-        db.executemany("insert into silhouettes values (?, ?)",
-                       [(a, zlib.compress(bytes([60, 60, 0, 24, 0]))), (b, zlib.compress(bytes(5)))])
+        db.executemany("insert into silhouettes values (?, ?, ?)",
+                       [(a, zlib.compress(bytes([60, 60, 0, 24, 0])), zlib.compress(bytes([0, 3, 0, 0, 0]))),
+                        (b, zlib.compress(bytes(5)), zlib.compress(bytes(5)))])
     build(tmp_path / "catalog", tmp_path / "_site")
     new = App(tmp_path / "_site")
     html = page(new, a)
@@ -109,6 +110,8 @@ def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(
     # Chromosome 1's two equal slices are one bar; chromosome 2's is in the other shade, with gaps either side.
     top = 60 / 6 * 1.04 if 60 / 6 * 1.04 > 7.30103 * 1.6 else 7.30103 * 1.6
     assert f'<path d="M0 100V{100 - 1000 / top:.1f}H4V100Z"/><path class="even" d="M6 100V{100 - 400 / top:.1f}H8V100Z"/>' in html
+    # One dot on the second slice, however many clumped hits it has.
+    assert f'<path class="lead" d="M3 {100 - 1000 / top:.1f}h0"/></svg>' in html and "A dot marks" in html
     for id in (b, c):  # one with nothing below the threshold, one with no silhouette
         assert "<svg class=\"silhouette\"" not in page(new, id) and "<dt>All hits</dt>" not in page(new, id)
     assert 'aria-label="Manhattan plot outline. Peaks reach the line on chromosome 1."' in html

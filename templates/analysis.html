@@ -14,7 +14,7 @@
   {% if silhouette %}
   <figure class="manhattan">
     {{ silhouette | safe }}
-    <figcaption class="fine">The strongest association in each part of the genome, from chromosome 1 to X. The dashed line is p = 5×10<sup>−8</sup>, and heights are compressed for p below 10<sup>−10</sup>. {% if store.association_coverage == "signals_only" %}This store keeps only the regions with signals, so a gap can mean that nothing was kept there.{% else %}A gap means that nothing reached p = 5×10<sup>−4</sup> there, or that the study has no data there.{% endif %}</figcaption>
+    <figcaption class="fine">The strongest association in each part of the genome, from chromosome 1 to X. The dashed line is p = 5×10<sup>−8</sup>, and heights are compressed for p below 10<sup>−10</sup>. {% if 'class="lead"' in silhouette %}A dot marks a part with at least one clumped hit. {% endif %}{% if store.association_coverage == "signals_only" %}This store keeps only the regions with signals, so a gap can mean that nothing was kept there.{% else %}A gap means that nothing reached p = 5×10<sup>−4</sup> there, or that the study has no data there.{% endif %}</figcaption>
   </figure>
   {% endif %}
 
