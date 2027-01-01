@@ -14,9 +14,9 @@ The plot at the top shows the strongest association in each part of the genome, 
 - A dot marks a part of the genome with at least one clumped hit. When most parts have one, none are marked.
 - A gap means that nothing there reached p = 5×10⁻⁴, or that there is no data there. A store that keeps only the regions with signals has gaps where a region was not kept.
 
-## Shared signals
+## Colocalisation
 
-Where the [Genotype-Phenotype Map](https://gpmap.opengwas.io/) has the same study or gene, we link to its page there. It shows the traits and genes whose signals appear to come from the same variants, a method called colocalisation. The map was made separately, so its data, sample sizes and results can differ from ours. Some studies and genes have no shared signals there.
+Colocalisation looks for traits and genes whose signals appear to come from the same variants. Where the [Genotype-Phenotype Map](https://gpmap.opengwas.io/) has a page for the same study or gene, we link to it. The map was made separately, so its data, sample sizes and results can differ from ours. Some of its pages have no colocalised signals.
 
 ## Ancestry breakdown
 

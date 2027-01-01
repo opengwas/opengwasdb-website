@@ -277,16 +277,15 @@ def test_imputation_quality_is_drawn_by_allele_frequency(app, tmp_path):
 
 
 def test_an_analysis_page_links_to_other_sites(app):
-    """The fixture holds a GWAS Catalog study, or a gene, that the Genotype-Phenotype Map has too."""
-    pages = {id: get(app, f"/data/analyses/{id.replace(':', '/')}/")[2].decode()
-             for id, in ask("select id from listed_analyses where analysis_id like 'GCST%' or analysis_id like 'ENSG%'")}
-    for id, page in pages.items():
-        code = id.split(":")[1]
-        url = f"https://www.ensembl.org/id/{code}" if code.startswith("ENSG") else f"https://www.ebi.ac.uk/gwas/studies/{code}"
-        assert f'<a href="{url}"><code>{code}</code></a>' in page
-    shown = [p for p in pages.values() if 'href="https://gpmap.opengwas.io/' in p.split("<footer")[0]]
-    assert 0 < len(shown) < len(pages)
-    assert all("<dt>Shared signals</dt>" in p for p in shown)
+    links = {"GCST000998": ["https://www.ebi.ac.uk/gwas/studies/GCST000998", "https://gpmap.opengwas.io/trait.html?id=ebi-a-GCST000998"],
+             "ENSG00000000419": ["https://www.ensembl.org/id/ENSG00000000419", "https://gpmap.opengwas.io/gene.html?id=DPM1"],
+             "finngen-r13-AB1_AMOEBIASIS": ["https://r13.finngen.fi/pheno/AB1_AMOEBIASIS"],
+             "GCST90475091": ["https://www.ebi.ac.uk/gwas/studies/GCST90475091"]}
+    for id, urls in links.items():
+        (store,), = ask("select store_id from listed_analyses where analysis_id = ?", id)
+        page = get(app, f"/data/analyses/{store}/{id}/")[2].decode()
+        assert all(f'<a href="{url}">' in page for url in urls), id
+        assert ("<dt>Colocalisation</dt>" in page) == (len(urls) == 2), id
 
 
 def test_every_explanation_an_analysis_page_links_to_is_there(site):

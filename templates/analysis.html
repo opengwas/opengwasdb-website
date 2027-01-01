@@ -27,7 +27,7 @@
         <dt>Kind of trait</dt><dd>{{ a.trait_class | label("trait_class") }}, {{ (a.outcome_type | label("outcome_type")) | lower }}</dd>
         {% if a.tissue %}<dt>Tissue</dt><dd>{{ a.tissue | label("tissue") }}{% if a.context %}, {{ a.context }}{% endif %}</dd>{% endif %}
         {% if a.trait_chr %}<dt>Gene position</dt><dd>Chromosome {{ a.trait_chr }}{% if a.trait_bp %}, {{ a.trait_bp | nf }}{% endif %}</dd>{% endif %}
-        {% if gpmap %}<dt>Shared signals</dt><dd><a href="{{ gpmap.url }}">Genotype-Phenotype Map</a> <span class="muted">({% if gpmap.gene %}traits that share signals with this gene{% else %}traits and genes that share signals with this study{% endif %})</span></dd>{% endif %}
+        {% if gpmap %}<dt>Colocalisation</dt><dd><a href="{{ gpmap.url }}">Genotype-Phenotype Map</a> <span class="muted">(results for this {{ "gene" if gpmap.gene else "study" }})</span></dd>{% endif %}
       </dl>
 
       <h2>Samples</h2>
