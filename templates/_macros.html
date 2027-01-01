@@ -82,3 +82,8 @@
   <dt>SHA-256</dt><dd><code class="sha">{{ a.sha256 }}</code></dd>
 </dl>
 {% endmacro %}
+
+{% macro layout(code) -%}
+{{ code | label("layout") }}
+{%- if code in ("dense", "ragged", "hybrid") %}<p class="dd-note">{{ code | label("layout_meaning") }}</p>{% endif %}
+{%- endmacro %}

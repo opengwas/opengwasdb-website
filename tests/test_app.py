@@ -12,7 +12,7 @@ import pytest
 from sitegen import app as app_module
 from sitegen.app import App, match
 from sitegen.build import build
-from sitegen.fmt import MIXTURE, mixture, sig
+from sitegen.fmt import LABELS, MIXTURE, mixture, sig
 from sitegen.check import check
 
 FIXTURE = Path(__file__).parent / "fixtures" / "catalog"
@@ -190,6 +190,15 @@ def test_an_ancestry_breakdown_shows_when_the_catalogue_has_one(tmp_path, app):
     assert re.findall(r'aria-hidden="true"></span>([A-Z][^<]+%)</li>', pages[0]) == [
         "African 81%", "European 15%", "North African 3%", "South Asian 1%"]
     assert "Ancestry breakdown" not in pages[1]
+
+
+def test_pages_say_what_their_layout_means(app, site):
+    rows = ask("select s.layout, s.store_id, min(a.analysis_id) from stores s join listed_analyses a using (store_id) group by s.store_id")
+    assert {layout for layout, _, _ in rows} == set(LABELS["layout_meaning"])
+    for layout, store, analysis in rows:
+        said = f'<dt>Layout</dt><dd>{layout.capitalize()}<p class="dd-note">{LABELS["layout_meaning"][layout]}</p></dd>'
+        assert said in get(app, f"/data/analyses/{store}/{analysis}/")[2].decode()
+        assert said in (site / f"data/stores/{store}/index.html").read_text()
 
 
 def test_a_breakdown_gathers_the_small_groups():

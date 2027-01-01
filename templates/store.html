@@ -21,7 +21,7 @@
         {% if s.n_associations %}<dt>Associations</dt><dd>{{ s.n_associations | nf }}</dd>{% endif %}
         <dt>Coverage</dt><dd>{{ s.association_coverage | label("association_coverage") }}</dd>
         <dt>Values</dt><dd>{{ s.completion_state | label("completion_state") }}</dd>
-        <dt>Layout</dt><dd>{{ s.layout | label("layout") }}</dd>
+        <dt>Layout</dt><dd>{{ m.layout(s.layout) }}</dd>
         {% if s.reference_assembly %}<dt>Reference assembly</dt><dd>{{ s.reference_assembly }}</dd>{% endif %}
         <dt>Source snapshot</dt><dd><code>{{ s.source_snapshot_id }}</code></dd>
         <dt>Validated</dt><dd>{{ s.validated_at | fdate }}</dd>

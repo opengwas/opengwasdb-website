@@ -37,7 +37,7 @@
         {% if mix %}<dt>Ancestry breakdown</dt><dd>
           <span class="mix" aria-hidden="true">{% for g in mix %}<span class="mix-{{ g.code }}" style="flex-grow:{{ '%.4f' % g.share }}"></span>{% endfor %}</span>
           <ul class="mix-key">{% for g in mix %}<li><span class="dot mix-{{ g.code }}" aria-hidden="true"></span>{{ g.name }} {{ '%.0f' % (100 * g.share) }}%</li>{% endfor %}</ul>
-          <p class="mix-note">Estimated from the study's allele frequencies. These are shares of ancestry, not of participants, and small ones can be error in the estimate.</p></dd>{% endif %}
+          <p class="dd-note">Estimated from the study's allele frequencies. These are shares of ancestry, not of participants, and small ones can be error in the estimate.</p></dd>{% endif %}
         <dt>Sample size</dt><dd>{% if a.sample_size %}{{ a.sample_size | nf }}{% if a.sample_size_kind == "variant_level" %} (varies by variant){% endif %}{% else %}Not recorded{% endif %}</dd>
         {% if a.n_cases %}<dt>Cases and controls</dt><dd>{{ a.n_cases | nf }} cases, {{ a.n_controls | nf if a.n_controls else "unknown" }} controls</dd>{% endif %}
       </dl>
@@ -47,6 +47,7 @@
       <h2>Source</h2>
       <dl class="facts">
         <dt>Store release</dt><dd><a href="/data/stores/{{ store.id }}/">{{ store.title }}</a> <code>{{ store.id }}</code></dd>
+        <dt>Layout</dt><dd>{{ m.layout(store.layout) }}</dd>
         <dt>Source</dt><dd>{{ m.bean(store.colour) }}{{ store.source }}</dd>
         <dt>Source's ID</dt><dd><code>{{ a.source_analysis_id or a.analysis_id }}</code></dd>
         {% if a.consortium %}<dt>Consortium</dt><dd>{{ a.consortium }}</dd>{% endif %}
