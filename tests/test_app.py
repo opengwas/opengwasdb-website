@@ -133,6 +133,23 @@ def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(
     assert 'aria-label="Manhattan plot outline. Peaks reach the line on chromosome 1. Clumped hits are on chromosome 1."' in html
 
 
+def test_a_frequency_source_shows_in_a_catalogue_without_counts(tmp_path):
+    shutil.copytree(FIXTURE, tmp_path / "catalog", symlinks=True)
+    with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
+        has = {r[1] for r in db.execute("pragma table_info(analyses)")}
+        for column in ("n_hits_5e8", "completion_n_imputed_total"):
+            if column in has:
+                db.execute(f"alter table analyses drop column {column}")
+        if "eaf_source" not in has:
+            db.execute("alter table analyses add column eaf_source")
+        ids = [r[0] for r in db.execute("select id from listed_analyses order by id limit 2")]
+        db.executemany("update analyses set eaf_source = ? where id = ?", zip(("study", "reference_panel"), ids))
+    build(tmp_path / "catalog", tmp_path / "_site")
+    new = App(tmp_path / "_site")
+    pages = [get(new, f"/data/analyses/{id.replace(':', '/')}/")[2].decode() for id in ids]
+    assert "<dd>From the study</dd>" in pages[0] and "<dd>From a reference panel" in pages[1]
+
+
 def test_an_sd_has_three_significant_figures():
     assert [sig(x) for x in (0.14831, 0.00389251, 0.99999, 12.813, 23530.3)] == ["0.148", "0.00389", "1.00", "12.8", "23,500"]
 

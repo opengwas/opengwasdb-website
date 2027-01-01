@@ -45,9 +45,9 @@
       <h2>Associations</h2>
       <dl class="facts">
         {% if observed %}<dt>Observed variants</dt><dd>{{ a.n_observed | nf }} <span class="muted">({% if store.association_coverage == "signals_only" %}from the study, in the regions this store keeps{% elif store.association_coverage == "cis" %}from the study, near the gene{% else %}from the study{% endif %})</span></dd>{% endif %}
-        {% if counted and a.completion_n_imputed_total is not none %}<dt>Imputed variants</dt><dd>{{ a.completion_n_imputed_total | nf }} <span class="muted">(added by OpenGWAS with summary statistics imputation, not from genotypes)</span></dd>
+        {% if counted and a.completion_n_imputed_total is not none %}<dt>Imputed variants</dt><dd>{{ a.completion_n_imputed_total | nf }} <span class="muted">(summary statistics imputation by OpenGWAS)</span></dd>
         {% if panel and a.completion_n_imputed_total %}<dt>Imputation panel</dt><dd><a href="/data/ld/{{ panel.id }}/">{{ panel.name }}</a></dd>{% endif %}{% endif %}
-        {% if counted or frequencies %}<dt>Allele frequencies</dt><dd>{% if frequencies == "reference_panel" %}From a reference panel, for some or all variants{% else %}From the study{% if a.completion_n_imputed_total %}. Imputed variants use the panel's.{% endif %}{% endif %}</dd>{% endif %}
+        {% if counted or frequencies %}<dt>Allele frequencies</dt><dd>{% if frequencies == "reference_panel" %}From a reference panel, for some or all variants{% else %}From the study{% if counted and a.completion_n_imputed_total %}. Imputed variants use the panel's.{% endif %}{% endif %}</dd>{% endif %}
         {% if clumped %}<dt>Clumped hits</dt><dd>{{ a.n_loci_5e8 | nf }} at p ≤ 5×10<sup>−8</sup>{% if store.completion_state == "reference_completed" %} <span class="muted">(observed variants only)</span>{% endif %}</dd>{% endif %}
         {% if counted %}<dt>All hits</dt><dd>{{ a.n_hits_5e8 | nf }} at p ≤ 5×10<sup>−8</sup>{% if a.n_hits_5e6 is not none %}<br>{{ a.n_hits_5e6 | nf }} at p ≤ 5×10<sup>−6</sup>{% endif %}{% if a.n_hits_5e4 is not none %}<br>{{ a.n_hits_5e4 | nf }} at p ≤ 5×10<sup>−4</sup>{% endif %}</dd>{% endif %}
       </dl>
