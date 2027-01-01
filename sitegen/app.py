@@ -69,6 +69,7 @@ class App:
         self.stores = {s["id"]: s for s in stores}
         self.env.globals.update(catalog=self.catalog.meta(), totals=self.catalog.totals())
         self.layout = self.catalog.silhouette_layout()
+        self.panels = self.catalog.completion_panels()
         self.template = self.env.get_template("analysis.html")
         self.not_found = (self.site / "404.html").read_bytes()
         # How many Analyses have each combination of filter values: exact totals without a query.
@@ -82,7 +83,8 @@ class App:
             return None
         drawing, marks = (self.layout and svg(self.catalog.silhouette(a["id"]), self.layout)) or (None, "")
         return self.template.render(url=f"/data/analyses/{store_id}/{analysis_id}/", section="data",
-                                    a=a, store=self.stores[store_id], silhouette=drawing, marks=marks)
+                                    a=a, store=self.stores[store_id], silhouette=drawing, marks=marks,
+                                    panel=self.panels.get(store_id))
 
     def search(self, params: dict) -> dict:
         """One page of results. `total` counts every match."""

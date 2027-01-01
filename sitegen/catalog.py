@@ -9,6 +9,7 @@ The catalogue root holds one directory per version and a `current` link:
 Only listed Analyses and the Store Releases that hold them are exposed.
 """
 import json
+import re
 import sqlite3
 from pathlib import Path
 
@@ -108,6 +109,15 @@ class Catalog:
         """Its heights and its clumped hits, a byte of each for every slice, or None when it has none."""
         rows = self._rows("select bins, leads from silhouettes where id = ?", id)
         return (rows[0]["bins"], rows[0]["leads"]) if rows else None
+
+    def completion_panels(self) -> dict[str, dict]:
+        """The LD panel each Store's imputed associations came from, by store id; none in an older catalogue.
+        `name` is the panel's sources without the ids and citations in brackets."""
+        if not any(c["name"] == "completion_panel" for c in self._rows("pragma table_info(stores)")):
+            return {}
+        rows = self._rows("""select s.store_id, l.ld_id, l.source_panel from stores s
+                             join ld_resources l on l.ld_id = s.completion_panel where l.source_panel is not null""")
+        return {r["store_id"]: {"id": r["ld_id"], "name": re.sub(r" \([^)]*\)", "", r["source_panel"])} for r in rows}
 
     def analysis_ids(self):
         """Every listed Analysis as (store_id, analysis_id), one at a time."""

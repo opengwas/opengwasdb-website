@@ -1,4 +1,5 @@
 """How numbers, dates, sizes and catalogue codes are written on the site."""
+import math
 from datetime import date, datetime
 
 NBSP = " "
@@ -15,7 +16,13 @@ LABELS = {
     "completion_state": {"reference_completed": "Imputed (reference-completed)", "observed_only": "Observed values only"},
     "association_coverage": {"gwas": "Genome-wide", "signals_only": "Significant signals only", "cis": "cis-QTL"},
     "sample_size_kind": {"case_control": "Cases and controls", "total": "Total", "variant_level": "Varies by variant"},
-    "effect_scale": {"sd": "Standard deviation units", "log_or": "Log odds ratio"},
+    "effect_scale": {"sd": "Standard deviation units", "log_or": "Log odds ratio", "log_hazard": "Log hazard ratio",
+                     "source_units": "The source's own units"},
+    # Whose numbers the SD that effects were divided by came from.
+    "sd_method": {"source_provided": "given by the source",
+                  "estimated_from_source_maf": "estimated from the study's standard errors and allele frequencies",
+                  "estimated_from_reference_maf": "estimated from the study's standard errors and a reference panel's allele frequencies",
+                  "estimated_from_beta_distribution": "estimated from the spread of the study's effects"},
     "ancestry_method": {"af_assigned": "Assigned from allele frequencies", "source_fallback": "As reported by the source",
                         "unassigned": "Not yet assigned"},
     "ontology_method": {"source_provided": "Provided by the source", "unmapped": "Not mapped yet"},
@@ -39,6 +46,12 @@ def ancestry(code) -> str:
 def nf(n) -> str:
     """12,345"""
     return f"{int(n):,}"
+
+
+def sig(x) -> str:
+    """Three significant figures, never as a power of ten: 0.148, 12.8, 23,530"""
+    x = float(f"{x:.3g}")
+    return f"{x:,.{max(0, 2 - math.floor(math.log10(abs(x))))}f}"
 
 
 def _date(value) -> date:

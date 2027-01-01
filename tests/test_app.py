@@ -12,6 +12,7 @@ import pytest
 from sitegen import app as app_module
 from sitegen.app import App, match
 from sitegen.build import build
+from sitegen.fmt import sig
 from sitegen.check import check
 
 FIXTURE = Path(__file__).parent / "fixtures" / "catalog"
@@ -96,6 +97,16 @@ def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(
         db.execute("update analyses set n_hits_5e8 = null")
         db.execute("""update analyses set n_hits_5e8 = 1200, n_hits_5e6 = 3400, n_hits_5e4 = 56000, n_loci_5e8 = 7,
                       completion_n_imputed_total = 8900000 where id = ?""", (a,))
+        if "n_observed" not in has:
+            db.execute("alter table analyses add column n_observed")
+        if "eaf_source" not in has:
+            db.execute("alter table analyses add column eaf_source")
+        if not any(r[1] == "completion_panel" for r in db.execute("pragma table_info(stores)")):
+            db.execute("alter table stores add column completion_panel")
+        db.execute("update stores set completion_panel = (select min(ld_id) from ld_resources where kind = 'ld_panel')")
+        db.execute("update ld_resources set source_panel = 'Panel A (Store X) and B (ref)' where kind = 'ld_panel'")
+        db.execute("update analyses set n_observed = 7600000, original_sd = 23530.3, "
+                   "original_sd_method = 'estimated_from_source_maf' where id = ?", (a,))
         db.execute("drop table if exists silhouettes")
         db.execute("create table silhouettes (id text primary key, bins blob not null, leads blob not null)")
         db.execute("insert or replace into catalog_meta values ('silhouette_layout', ?)", (json.dumps(layout),))
@@ -106,7 +117,10 @@ def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(
     build(tmp_path / "catalog", tmp_path / "_site")
     new = App(tmp_path / "_site")
     html = page(new, a)
-    assert "<dd>8,900,000</dd>" in html and "7 at p" in html
+    assert "<dd>7,600,000 " in html and "<dd>8,900,000 " in html and "summary statistics imputation" in html and "7 at p" in html
+    assert re.search(r'<a href="/data/ld/OGL-\d+/">Panel A and B</a>', html) and "Imputed variants use the panel's" in html
+    assert "<dd>23,500 " in html and "divided by the trait SD" in html
+    assert "<dt>Observed variants</dt>" not in page(new, b)
     assert re.search(r"1,200 at p.*3,400 at p.*56,000 at p", html)
     # Chromosome 1's two equal slices are one bar; chromosome 2's is in the other shade, with gaps either side.
     top = 60 / 6 * 1.04 if 60 / 6 * 1.04 > 7.30103 * 1.6 else 7.30103 * 1.6
@@ -117,6 +131,10 @@ def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(
     for id in (b, c):  # one with nothing below the threshold, one with no silhouette
         assert "<svg class=\"silhouette\"" not in page(new, id) and "<dt>All hits</dt>" not in page(new, id)
     assert 'aria-label="Manhattan plot outline. Peaks reach the line on chromosome 1. Clumped hits are on chromosome 1."' in html
+
+
+def test_an_sd_has_three_significant_figures():
+    assert [sig(x) for x in (0.14831, 0.00389251, 0.99999, 12.813, 23530.3)] == ["0.148", "0.00389", "1.00", "12.8", "23,500"]
 
 
 def test_unknown_addresses_get_the_sites_404_page(app, site):
