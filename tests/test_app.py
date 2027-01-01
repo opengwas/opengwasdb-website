@@ -85,7 +85,7 @@ def test_a_page_says_what_its_year_is(app, tmp_path):
 
 def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(app, tmp_path):
     """Both are newer than the fixture (opengwasdb-stores #424), so they are added to a copy of it."""
-    a, b, c = [r[0] for r in ask("select id from listed_analyses order by id limit 3")]
+    a, b, c, d = [r[0] for r in ask("select id from listed_analyses order by id limit 4")]
     page = lambda app, id: get(app, f"/data/analyses/{id.replace(':', '/')}/")[2].decode()
     layout = {"chromosomes": [["1", 2], ["2", 3]], "steps": 6, "linear_to": 10.0, "threshold": 5e-4}
     shutil.copytree(FIXTURE, tmp_path / "catalog", symlinks=True)
@@ -101,7 +101,8 @@ def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(
         db.execute("insert or replace into catalog_meta values ('silhouette_layout', ?)", (json.dumps(layout),))
         db.executemany("insert into silhouettes values (?, ?, ?)",
                        [(a, zlib.compress(bytes([60, 60, 0, 24, 0])), zlib.compress(bytes([0, 3, 0, 0, 0]))),
-                        (b, zlib.compress(bytes(5)), zlib.compress(bytes(5)))])
+                        (b, zlib.compress(bytes(5)), zlib.compress(bytes(5))),
+                        (d, zlib.compress(bytes([60] * 5)), zlib.compress(bytes([1, 1, 1, 0, 0])))])
     build(tmp_path / "catalog", tmp_path / "_site")
     new = App(tmp_path / "_site")
     html = page(new, a)
@@ -112,9 +113,10 @@ def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(
     assert f'<path d="M0 100V{100 - 1000 / top:.1f}H4V100Z"/><path class="even" d="M6 100V{100 - 400 / top:.1f}H8V100Z"/>' in html
     # One dot on the second slice, however many clumped hits it has.
     assert f'<path class="lead" d="M3 {100 - 1000 / top:.1f}h0"/></svg>' in html and "A dot marks" in html
+    assert 'class="lead"' not in page(new, d) and "Most parts have a clumped hit" in page(new, d)
     for id in (b, c):  # one with nothing below the threshold, one with no silhouette
         assert "<svg class=\"silhouette\"" not in page(new, id) and "<dt>All hits</dt>" not in page(new, id)
-    assert 'aria-label="Manhattan plot outline. Peaks reach the line on chromosome 1."' in html
+    assert 'aria-label="Manhattan plot outline. Peaks reach the line on chromosome 1. Clumped hits are on chromosome 1."' in html
 
 
 def test_unknown_addresses_get_the_sites_404_page(app, site):

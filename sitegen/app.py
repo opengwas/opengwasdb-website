@@ -80,9 +80,9 @@ class App:
         a = self.catalog.analysis(f"{store_id}:{analysis_id}")
         if a is None:
             return None
-        drawing = svg(self.catalog.silhouette(a["id"]), self.layout) if self.layout else None
+        drawing, marks = (self.layout and svg(self.catalog.silhouette(a["id"]), self.layout)) or (None, "")
         return self.template.render(url=f"/data/analyses/{store_id}/{analysis_id}/", section="data",
-                                    a=a, store=self.stores[store_id], silhouette=drawing)
+                                    a=a, store=self.stores[store_id], silhouette=drawing, marks=marks)
 
     def search(self, params: dict) -> dict:
         """One page of results. `total` counts every match."""
