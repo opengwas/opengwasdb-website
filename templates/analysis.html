@@ -14,7 +14,7 @@
   {% if silhouette %}
   <figure class="manhattan">
     {{ silhouette | safe }}
-    <figcaption class="fine">The strongest association in each part of the genome, from chromosome 1 to X. The dashed line is p = 5×10<sup>−8</sup>, and heights are compressed for p below 10<sup>−10</sup>. {% if marks == "dots" %}A dot marks a part with at least one clumped hit. {% elif marks == "most" %}Most parts have a clumped hit, so they are not marked. {% endif %}{% if store.association_coverage == "signals_only" %}This store keeps only the regions with signals, so a gap can mean that nothing was kept there.{% else %}A gap means that nothing reached p = 5×10<sup>−4</sup> there, or that the study has no data there.{% endif %}</figcaption>
+    <figcaption class="fine">The strongest association in each part of the genome. Dashed line: p = 5×10<sup>−8</sup>. {% if marks == "dots" %}Dots: clumped hits. {% elif marks == "most" %}Most parts have a clumped hit, so they are not marked. {% endif %}{% if store.association_coverage == "signals_only" %}This store keeps only the regions with signals. {% endif %}{{ m.meaning("association-plot", "this plot") }}</figcaption>
   </figure>
   {% endif %}
 
@@ -37,7 +37,7 @@
         {% if mix %}<dt>Ancestry breakdown</dt><dd>
           <span class="mix" aria-hidden="true">{% for g in mix %}<span class="mix-{{ g.code }}" style="flex-grow:{{ '%.4f' % g.share }}"></span>{% endfor %}</span>
           <ul class="mix-key">{% for g in mix %}<li><span class="dot mix-{{ g.code }}" aria-hidden="true"></span>{{ g.name }} {{ '%.0f' % (100 * g.share) }}%</li>{% endfor %}</ul>
-          <p class="dd-note">Estimated from the study's allele frequencies. These are shares of ancestry, not of participants, and small ones can be error in the estimate.</p></dd>{% endif %}
+          <p class="dd-note">Shares of ancestry, not of participants. {{ m.meaning("ancestry-breakdown", "the breakdown") }}</p></dd>{% endif %}
         <dt>Sample size</dt><dd>{% if a.sample_size %}{{ a.sample_size | nf }}{% if a.sample_size_kind == "variant_level" %} (varies by variant){% endif %}{% else %}Not recorded{% endif %}</dd>
         {% if a.n_cases %}<dt>Cases and controls</dt><dd>{{ a.n_cases | nf }} cases, {{ a.n_controls | nf if a.n_controls else "unknown" }} controls</dd>{% endif %}
       </dl>
@@ -100,27 +100,47 @@
     </section>
   </div>
 
-  {% if a.eaf_orientation is defined %}
+  {% set checked = a.eaf_orientation is defined %}
+  {% if quality or checked %}
   <div class="cols">
+    {% if quality %}
+    <section>
+      <h2>Imputation quality</h2>
+      <figure class="chart">
+        <p class="axis">Predicted r² of imputed variants</p>
+        {{ quality | safe }}
+        <p class="axis across">Minor allele frequency in the reference panel (%)</p>
+        <figcaption class="fine">Dot: mean. Box: middle half. Line: 5th to 95th percentile. {# opengwasdb #602: shown to hold for the European panel alone. #}{% if not panel or panel.ancestry != "EUR" %}Values may be too high for this reference panel. {% endif %}{{ m.meaning("imputation-quality", "this plot") }}</figcaption>
+      </figure>
+      <details class="as-table"><summary>Show as a table</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Imputation quality by allele frequency"><table>
+          <thead><tr><th scope="col">Frequency</th><th scope="col" class="num">Variants</th><th scope="col" class="num">Mean</th><th scope="col" class="num">5th</th><th scope="col" class="num">25th</th><th scope="col" class="num">Median</th><th scope="col" class="num">75th</th><th scope="col" class="num">95th</th></tr></thead>
+          <tbody>{% for b in bands %}<tr><th scope="row">{{ b.name }}</th><td class="num">{{ b.n | nf }}</td>{% for v in (b.r2_mean, b.r2_p5, b.r2_p25, b.r2_p50, b.r2_p75, b.r2_p95) %}<td class="num">{{ "%.2f" | format(v) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table></div>
+      </details>
+    </section>
+    {% endif %}
+    {% if checked %}
     <section>
       <h2>Checks</h2>
       <dl class="facts">
-        <dt>Allele frequencies</dt><dd>{% if a.eaf_orientation == "passed" %}{{ m.passed() }}<p class="dd-note">Compared with a reference, they show no sign of being for the wrong allele.</p>
-        {%- elif a.eaf_orientation == "unverified" %}{{ m.unchecked() }}<p class="dd-note">The study gave no frequencies that could be compared reliably with a reference.</p>
-        {%- else %}Not recorded{% endif %}</dd>
-        <dt>Effects</dt><dd>{% if a.effect_consistency == "passed" %}{{ m.passed() }}<p class="dd-note">In the variants sampled, p-values worked out from the effects and standard errors are typically close to the study's own. This cannot show a wrong direction, or a wrong scale that both share.</p>
+        <dt>Allele frequencies</dt><dd>{% if a.eaf_orientation == "passed" %}{{ m.passed() }}{% elif a.eaf_orientation == "unverified" %}{{ m.unchecked() }}{% else %}Not recorded{% endif %}</dd>
+        <dt>Effects and p-values</dt><dd>{% if a.effect_consistency == "passed" %}{{ m.passed() }}
         {%- elif a.effect_consistency == "skipped" %}{{ m.unchecked() }}{% if a.effect_consistency_reason %}<p class="dd-note">{{ a.effect_consistency_reason | label("no_effect_check") }}</p>{% endif %}
         {%- else %}Not recorded{% endif %}</dd>
-        {% if a.completion_median_pearson_r is not none %}<dt>Imputation fit</dt><dd>{{ "%.2f" | format(a.completion_median_pearson_r) }} <span class="muted">(median correlation)</span><p class="dd-note">Between observed Z-scores, adjusted for sample size where needed, and the imputation model's, across blocks of the genome, at variants used to fit the model. It does not test the imputed values.</p></dd>{% endif %}
       </dl>
+      <p class="fine">{{ m.meaning("checks", "these checks") }}</p>
+    {% if not quality %}
     </section>
     <section>
+    {% endif %}
       <h2>Corrections and conversions</h2>
       <dl class="facts">
         {% if a.lifted_from %}<dt>Genome build</dt><dd>Converted from {{ a.lifted_from }} to GRCh38</dd>{% endif %}
         <dt>Corrections</dt><dd>{% for words in a.corrections | corrections %}<p>{{ words }}.</p>{% else %}None recorded{% endfor %}</dd>
       </dl>
     </section>
+    {% endif %}
   </div>
   {% endif %}
 </div>

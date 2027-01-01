@@ -6,6 +6,7 @@ import sqlite3
 import zlib
 from io import BytesIO
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
@@ -126,7 +127,7 @@ def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(
     top = 60 / 6 * 1.04 if 60 / 6 * 1.04 > 7.30103 * 1.6 else 7.30103 * 1.6
     assert f'<path d="M0 100V{100 - 1000 / top:.1f}H4V100Z"/><path class="even" d="M6 100V{100 - 400 / top:.1f}H8V100Z"/>' in html
     # One dot on the second slice, however many clumped hits it has.
-    assert f'<path class="lead" d="M3 {100 - 1000 / top:.1f}h0"/></svg>' in html and "A dot marks" in html
+    assert f'<path class="lead" d="M3 {100 - 1000 / top:.1f}h0"/></svg>' in html and "Dots: clumped hits" in html
     assert 'class="lead"' not in page(new, d) and "Most parts have a clumped hit" in page(new, d)
     for id in (b, c):  # one with nothing below the threshold, one with no silhouette
         assert "<svg class=\"silhouette\"" not in page(new, id) and "<dt>All hits</dt>" not in page(new, id)
@@ -230,10 +231,10 @@ def test_checks_and_corrections_show_when_the_catalogue_has_them(app, site, tmp_
     section = lambda html: html.split("<h2>Checks</h2>")[1]
     done, unable, blank = (section(get(new, f"/data/analyses/{id.replace(':', '/')}/")[2].decode()) for id in ids[:3])
     assert done.count("Passed") == 2 and "Could not be checked" not in done
-    assert "0.93 " in done and "Converted from GRCh37 to GRCh38" in done
+    assert "Converted from GRCh37 to GRCh38" in done
     assert "so they were reversed.</p><p>An earlier release divided" in done
-    assert "Passed" not in unable and unable.count("Could not be checked") == 2 and "no usable p-values from the study" in unable and "no frequencies that could be compared" in unable
-    assert "Another correction (a new code)." in unable and "Imputation fit" not in unable and "Genome build" not in unable
+    assert "Passed" not in unable and unable.count("Could not be checked") == 2 and "no usable p-values from the study" in unable
+    assert "Another correction (a new code)." in unable and "Genome build" not in unable
     assert "Passed" not in blank and blank.count("Not recorded") == 2 and "None recorded" in blank
     # The catalogue's original scale is the one after a conversion, which the page must not call the source's.
     converted = get(new, f"/data/analyses/{ids[3].replace(':', '/')}/")[2].decode()
@@ -246,6 +247,38 @@ def test_checks_and_corrections_show_when_the_catalogue_has_them(app, site, tmp_
     if "corrections" not in has:
         assert "<h2>Checks</h2>" not in get(app, f"/data/analyses/{ids[0].replace(':', '/')}/")[2].decode()
         assert "Analyses left out" not in (site / f"data/stores/{store}/index.html").read_text()
+
+
+def test_imputation_quality_is_drawn_by_allele_frequency(app, tmp_path):
+    """It is newer than the fixture (opengwasdb-stores #424), so it is added to a copy of it."""
+    shutil.copytree(FIXTURE, tmp_path / "catalog", symlinks=True)
+    bands = ((0.002, 0.005, 1234, 0.5), (0.005, 0.01, 99, 0.5), (0.02, 0.05, 100, 0.75), (0.05, 0.1, 100, 0.875))
+    with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
+        drawn, few = (r[0] for r in db.execute("select id from listed_analyses order by id limit 2"))
+        db.execute("drop table if exists imputation_quality")
+        db.execute("create table imputation_quality (id, maf_from, maf_to, n, r2_mean, r2_p5, r2_p25, r2_p50, r2_p75, r2_p95)")
+        db.executemany("insert into imputation_quality values (?, ?, ?, ?, ?, 0.05, 0.25, 0.5, 0.75, 0.95)",
+                       [(drawn, *b) for b in bands] + [(few, 0.01, 0.02, 99, 0.5)])
+    build(tmp_path / "catalog", tmp_path / "_site")
+    new = App(tmp_path / "_site")
+    page = get(new, f"/data/analyses/{drawn.replace(':', '/')}/")[2].decode()
+    svg = ElementTree.fromstring(re.search(r'<svg class="quality".*?</svg>', page)[0])
+    assert svg.get("aria-label") == ("Mean predicted r² by minor allele frequency: 0.50 at 0.2–0.5%, and 0.88 at 5–10%.")
+    assert [g.find("title").text for g in svg.iter("g")] == [
+        "0.2–0.5%: mean 0.50, 1,234 variants", "2–5%: mean 0.75, 100 variants", "5–10%: mean 0.88, 100 variants"]
+    # The two bands left out keep their places: one has too few variants, and this analysis has none in the other.
+    assert [t.text for t in svg.iter("text") if t.get("class") == "edge"] == ["0.2", "0.5", "1", "2", "5", "10"]
+    at = [float(c.get("cx")[:-1]) for c in svg.iter("circle")]
+    assert at[1] - at[0] == pytest.approx(3 * (at[2] - at[1]), abs=0.02)
+    assert "Values may be too high for this reference panel" in page  # no panel recorded
+    assert page.count('<th scope="row">') == 3 and "<td class=\"num\">1,234</td>" in page
+    assert "Imputation quality" not in get(new, f"/data/analyses/{few.replace(':', '/')}/")[2].decode()
+
+
+def test_every_explanation_an_analysis_page_links_to_is_there(site):
+    anchors = set(re.findall(r'm\.meaning\("([^"]+)"', (Path(__file__).parents[1] / "templates" / "analysis.html").read_text()))
+    page = (site / "data" / "analysis-pages" / "index.html").read_text()
+    assert len(anchors) == 4 and all(f'id="{a}"' in page for a in anchors)
 
 
 def test_a_breakdown_gathers_the_small_groups():

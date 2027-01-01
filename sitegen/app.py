@@ -25,6 +25,7 @@ import time
 from pathlib import Path
 from urllib.parse import parse_qs, quote
 
+from . import imputation
 from .catalog import Catalog
 from .render import environment, load_data, name_stores
 from .silhouette import svg
@@ -69,6 +70,7 @@ class App:
         self.stores = {s["id"]: s for s in stores}
         self.env.globals.update(catalog=self.catalog.meta(), totals=self.catalog.totals())
         self.layout = self.catalog.silhouette_layout()
+        self.maf_bands = self.catalog.imputation_bands()
         self.panels = self.catalog.completion_panels()
         self.template = self.env.get_template("analysis.html")
         self.not_found = (self.site / "404.html").read_bytes()
@@ -82,8 +84,10 @@ class App:
         if a is None:
             return None
         drawing, marks = (self.layout and svg(self.catalog.silhouette(a["id"]), self.layout)) or (None, "")
+        bands = imputation.bands(self.catalog.imputation(a["id"])) if self.maf_bands else []
         return self.template.render(url=f"/data/analyses/{store_id}/{analysis_id}/", section="data",
                                     a=a, store=self.stores[store_id], silhouette=drawing, marks=marks,
+                                    bands=bands, quality=imputation.svg(bands, self.maf_bands),
                                     panel=self.panels.get(store_id))
 
     def search(self, params: dict) -> dict:

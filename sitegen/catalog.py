@@ -119,14 +119,25 @@ class Catalog:
         rows = self._rows("select bins, leads from silhouettes where id = ?", id)
         return (rows[0]["bins"], rows[0]["leads"]) if rows else None
 
+    def imputation_bands(self) -> list[float]:
+        """Every edge of a band of allele frequency, or nothing in a catalogue from before it had any."""
+        if not self._rows("select 1 from sqlite_master where type = 'table' and name = 'imputation_quality'"):
+            return []
+        return [r["maf_from"] for r in self._rows("select maf_from from imputation_quality union select maf_to from imputation_quality order by 1")]
+
+    def imputation(self, id: str) -> list[dict]:
+        """Its imputed associations by band of allele frequency, rarest first; none where nothing was imputed."""
+        return self._rows("select * from imputation_quality where id = ? order by maf_from", id)
+
     def completion_panels(self) -> dict[str, dict]:
         """The LD panel each Store's imputed associations came from, by store id; none in an older catalogue.
         `name` is the panel's sources without the ids and citations in brackets."""
         if not any(c["name"] == "completion_panel" for c in self._rows("pragma table_info(stores)")):
             return {}
-        rows = self._rows("""select s.store_id, l.ld_id, l.source_panel from stores s
+        rows = self._rows("""select s.store_id, l.ld_id, l.source_panel, l.ancestry from stores s
                              join ld_resources l on l.ld_id = s.completion_panel where l.source_panel is not null""")
-        return {r["store_id"]: {"id": r["ld_id"], "name": re.sub(r" \([^)]*\)", "", r["source_panel"])} for r in rows}
+        return {r["store_id"]: {"id": r["ld_id"], "name": re.sub(r" \([^)]*\)", "", r["source_panel"]),
+                                "ancestry": r["ancestry"]} for r in rows}
 
     def analysis_ids(self):
         """Every listed Analysis as (store_id, analysis_id), one at a time."""
