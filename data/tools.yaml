@@ -5,7 +5,7 @@
 # (decision 11). Use one of:
 #   yes          works today
 #   in progress  being moved over
-#   no           does not, and no plans to
+#   no           does not, and no plans to; `new: no` lists it under "Legacy tools"
 #   unknown      not confirmed yet (shown as "To be confirmed")
 
 - name: ogquery
