@@ -58,9 +58,11 @@
       <h2>Effects</h2>
       <dl class="facts">
         <dt>Stored scale</dt><dd>{{ a.stored_effect_scale | label("effect_scale") }}</dd>
-        <dt>Original scale</dt><dd>{{ a.original_effect_scale | label("effect_scale") or "Not recorded" }}</dd>
         {% set note = a.effect_scale_note if a.effect_scale_note is defined else none %}
         {% set divided = a.original_sd is not none and a.original_sd_method in ("source_provided", "estimated_from_source_maf", "estimated_from_reference_maf", "estimated_from_beta_distribution") %}
+        {# Store builds fill in "sd" where the source gave no unit. An SD this far from 1 says the effects were in other units. #}
+        {% set doubtful = divided and a.original_effect_scale == "sd" and not 0.5 <= a.original_sd <= 2 %}
+        <dt>Original scale</dt><dd>{{ (none if doubtful else a.original_effect_scale | label("effect_scale")) or "Not recorded" }}</dd>
         {% if note == "per SD, estimated from Z-scores" %}<dt>Rescaling</dt><dd>Effects per SD were estimated from the source's Z-scores</dd>
         {% elif divided %}<dt>{{ "Trait SD" if a.original_sd_method == "source_provided" else "Estimated SD" }}</dt><dd>{{ a.original_sd | sig }} <span class="muted">({{ "implied by the study's standard errors" if note else a.original_sd_method | label("sd_method") }})</span></dd>
         <dt>Rescaling</dt><dd>Effects and standard errors were divided by this SD</dd>

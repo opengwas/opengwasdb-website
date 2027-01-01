@@ -154,6 +154,25 @@ def test_an_sd_has_three_significant_figures():
     assert [sig(x) for x in (0.14831, 0.00389251, 0.99999, 12.813, 23530.3)] == ["0.148", "0.00389", "1.00", "12.8", "23,500"]
 
 
+def test_an_sd_far_from_one_contradicts_an_original_scale_in_sd_units(tmp_path):
+    shutil.copytree(FIXTURE, tmp_path / "catalog", symlinks=True)
+    cases = ((0.49, "estimated_from_source_maf", "sd", "Not recorded"), (12.8, "source_provided", "sd", "Not recorded"),
+             (0.5, "estimated_from_source_maf", "sd", "Standard deviation units"),
+             (2, "estimated_from_reference_maf", "sd", "Standard deviation units"),
+             (12.8, "declared_standardised", "sd", "Standard deviation units"),
+             (None, "estimated_from_source_maf", "sd", "Standard deviation units"),
+             (12.8, "estimated_from_source_maf", "metres", "Metres"))
+    with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
+        ((id,),) = db.execute("select id from listed_analyses limit 1")
+    for n, (sd, method, scale, shown) in enumerate(cases):
+        with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
+            db.execute("update analyses set original_sd = ?, original_sd_method = ?, original_effect_scale = ? where id = ?",
+                       (sd, method, scale, id))
+        build(tmp_path / "catalog", tmp_path / f"_site{n}")
+        html = get(App(tmp_path / f"_site{n}"), f"/data/analyses/{id.replace(':', '/')}/")[2].decode()
+        assert f"<dt>Original scale</dt><dd>{shown}</dd>" in html, (sd, method, scale)
+
+
 def test_unknown_addresses_get_the_sites_404_page(app, site):
     ((store, analysis),) = ask("select store_id, analysis_id from listed_analyses limit 1")
     for path in ("/data/analyses/OGS-99999/x/", f"/data/analyses/{store}/nope/", f"/data/analyses/{store}/", "/data/analyses/",
