@@ -13,7 +13,7 @@ import pytest
 from sitegen import app as app_module
 from sitegen.app import App, match
 from sitegen.build import build
-from sitegen.fmt import LABELS, MIXTURE, mixture, sig
+from sitegen.fmt import MIXTURE, mixture, sig
 from sitegen.check import check
 
 FIXTURE = Path(__file__).parent / "fixtures" / "catalog"
