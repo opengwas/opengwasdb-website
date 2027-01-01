@@ -88,8 +88,10 @@
         {% set divided = a.original_sd is not none and a.original_sd_method in ("source_provided", "estimated_from_source_maf", "estimated_from_reference_maf", "estimated_from_beta_distribution") %}
         {# Store builds fill in "sd" where the source gave no unit. An SD this far from 1 says the effects were in other units. #}
         {% set doubtful = divided and a.original_effect_scale == "sd" and not 0.5 <= a.original_sd <= 2 %}
-        <dt>Original scale</dt><dd>{{ (none if doubtful else a.original_effect_scale | label("effect_scale")) or "Not recorded" }}</dd>
-        {% if note == "per SD, estimated from Z-scores" %}<dt>Rescaling</dt><dd>Effects per SD were estimated from the source's Z-scores</dd>
+        {% set converted = a.corrections | converted_from if a.corrections is defined and a.stored_effect_scale == "log_or" else none %}
+        <dt>Original scale</dt><dd>{{ converted or (none if doubtful else a.original_effect_scale | label("effect_scale")) or "Not recorded" }}</dd>
+        {% if converted %}<dt>Rescaling</dt><dd>Converted to log odds ratios</dd>
+        {% elif note == "per SD, estimated from Z-scores" %}<dt>Rescaling</dt><dd>Effects per SD were estimated from the source's Z-scores</dd>
         {% elif divided %}<dt>{{ "Trait SD" if a.original_sd_method == "source_provided" else "Estimated SD" }}</dt><dd>{{ a.original_sd | sig }} <span class="muted">({{ "implied by the study's standard errors" if note else a.original_sd_method | label("sd_method") }})</span></dd>
         <dt>Rescaling</dt><dd>Effects and standard errors were divided by this SD</dd>
         {% elif a.original_sd_method == "declared_standardised" %}<dt>Rescaling</dt><dd>None: the source gives effects in SD units</dd>

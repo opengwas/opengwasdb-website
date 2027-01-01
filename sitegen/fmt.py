@@ -42,7 +42,7 @@ LABELS = {
     "outcome_type": {"binary": "Binary", "continuous": "Continuous"},
     # Why the effect check could not be made.
     "no_effect_check": {"no_source_p_value": "There were no usable p-values from the study to compare with.",
-                        "all_se_from_p_value": "Where the study gives p-values, the standard errors were worked out from them, so there was nothing to compare.",
+                        "all_se_from_p_value": "Where the study gives usable p-values, the standard errors were worked out from them, so there was nothing to compare.",
                         "too_few_rows": "Too few variants to compare.",
                         "joint_test_p_value": "The study's p-values are for a different test from its effects."},
     # Why a Store left a study out (the reasons in its bundle's sidecars/exclusions.tsv).
@@ -50,7 +50,7 @@ LABELS = {
                   "ancestry_unassigned": "Ancestry not clear from the allele frequencies",
                   "ancestry_not_eur": "Not the store's ancestry",
                   "orientation_failure": "Failed the check of allele or effect direction",
-                  "not_maf_filtered": "No evidence that an allele frequency filter had been applied",
+                  "not_maf_filtered": "No evidence that the required minimum allele frequency had been applied",
                   "effect_placeholder_rows": "Placeholder values in place of some effects",
                   "mis_scaled_z": "Implausible Z-scores",
                   "effect_consistency_refused": "Effects that disagree with the study's own p-values",
@@ -88,6 +88,21 @@ CORRECTIONS = {
     "label_only": _RELABELLED, "labels_only": _RELABELLED,
     "sample_size_only": "An earlier release gave the wrong sample size",
 }
+
+
+# What the source's effects were, for the codes that say we made log odds ratios of them. The catalogue's own
+# original scale is the one after that conversion.
+CONVERTED_FROM = {
+    "linear_0_1": "Difference in risk, from a linear model of a yes or no trait",
+    "neff_z_to_log_or": "Scaled Z-score",
+    "per_genotype_sd_standardised": "Per SD of genotype",
+    "or_to_log_or": "Odds ratio",
+}
+
+
+def converted_from(codes: str | None) -> str | None:
+    """The scale of the source's effects, where a correction converted them to log odds ratios."""
+    return next((CONVERTED_FROM[c] for c in (codes or "").split() if c in CONVERTED_FROM), None)
 
 
 def corrections(codes: str | None) -> list[str]:
