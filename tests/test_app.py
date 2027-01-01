@@ -229,7 +229,7 @@ def test_checks_and_corrections_show_when_the_catalogue_has_them(app, site, tmp_
     assert done.count("Passed") == 2 and "Could not be checked" not in done
     assert "0.93 " in done and "Converted from GRCh37 to GRCh38" in done
     assert "so they were reversed.</p><p>An earlier release divided" in done
-    assert "Passed" not in unable and unable.count("Could not be checked") == 2 and "no p-values from the study" in unable
+    assert "Passed" not in unable and unable.count("Could not be checked") == 2 and "no usable p-values from the study" in unable and "no frequencies that could be compared" in unable
     assert "Another correction (a new code)." in unable and "Imputation fit" not in unable and "Genome build" not in unable
     assert "Passed" not in blank and blank.count("Not recorded") == 2 and "None recorded" in blank
     page = (tmp_path / "_site" / f"data/stores/{store}/index.html").read_text()

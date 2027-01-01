@@ -41,8 +41,8 @@ LABELS = {
     "trait_class": {"phenotype": "Phenotype", "molecular": "Molecular trait"},
     "outcome_type": {"binary": "Binary", "continuous": "Continuous"},
     # Why the effect check could not be made.
-    "no_effect_check": {"no_source_p_value": "There were no p-values from the study to compare with.",
-                        "all_se_from_p_value": "The standard errors were worked out from the p-values, so there was nothing to compare.",
+    "no_effect_check": {"no_source_p_value": "There were no usable p-values from the study to compare with.",
+                        "all_se_from_p_value": "Where the study gives p-values, the standard errors were worked out from them, so there was nothing to compare.",
                         "too_few_rows": "Too few variants to compare.",
                         "joint_test_p_value": "The study's p-values are for a different test from its effects."},
     # Why a Store left a study out (the reasons in its bundle's sidecars/exclusions.tsv).
@@ -50,11 +50,11 @@ LABELS = {
                   "ancestry_unassigned": "Ancestry not clear from the allele frequencies",
                   "ancestry_not_eur": "Not the store's ancestry",
                   "orientation_failure": "Failed the check of allele or effect direction",
-                  "not_maf_filtered": "No allele frequency filter had been applied",
+                  "not_maf_filtered": "No evidence that an allele frequency filter had been applied",
                   "effect_placeholder_rows": "Placeholder values in place of some effects",
                   "mis_scaled_z": "Implausible Z-scores",
                   "effect_consistency_refused": "Effects that disagree with the study's own p-values",
-                  "missing_case_control_counts": "Number of cases or controls missing",
+                  "missing_case_control_counts": "No valid numbers of cases and controls",
                   "resolution_failed": "File could not be processed",
                   "removed_on_review": "Removed after a later review"},
     "year_kind": {"published": "Published", "released": "Released by source", "recorded": "Year given by source"},
@@ -63,17 +63,17 @@ LABELS = {
 
 # What was corrected, by the catalogue's codes: first the repairs of a study's own file (opengwasdb-stores
 # source_repair.py and ADR 0046), then the corrections of a release we had already published, which say so.
-_LOG_ODDS_PER_ALLELE = "Effects per SD of genotype were converted to log odds ratios per allele"
 _RELABELLED = "An earlier release described the effects incompletely or wrongly. Their values did not change"
 CORRECTIONS = {
     "reverse_effects": "The study's file gave effects for the other allele, so they were reversed",
     "reverse_common_allele": "The study's file gave effects for the less common allele. They were reversed where needed, "
                              "and left out where the less common allele was unclear",
     "reverse_swapped_z": "Z-scores were reversed where the source had swapped the alleles without reversing them",
-    "se_from_p": "Rounded standard errors in the study's file were recalculated from its p-values",
-    "se_from_p_single_cohort": "Standard errors of variants seen in only one cohort were recalculated from their p-values",
+    "se_from_p": "Rounded standard errors in the study's file were recalculated from its p-values where possible",
+    "se_from_p_single_cohort": "Standard errors of variants seen in only one cohort were recalculated from their p-values where possible",
     "per_genotype_sd": "Effects per SD of genotype were converted to effects per allele",
-    "per_genotype_sd_standardised": _LOG_ODDS_PER_ALLELE, "per_genotype_sd_lmor": _LOG_ODDS_PER_ALLELE,
+    "per_genotype_sd_standardised": "Effects per SD of genotype were converted to log odds ratios per allele",
+    "per_genotype_sd_lmor": "The source converted effects per SD of genotype to log odds ratios as if they were per allele. This was corrected",
     "linear_0_1": "Effects from a linear model of a yes or no trait were converted to log odds ratios",
     "neff_z_to_log_or": "Effects given as scaled Z-scores were converted to log odds ratios",
     "or_to_log_or": "Odds ratios labelled as effects were converted to log odds ratios",
@@ -84,7 +84,7 @@ CORRECTIONS = {
     "undo_sd": "An earlier release divided the effects by an SD when it should not have. This was undone",
     "undo_estimate": "An earlier release divided effects that were already in SD units by an estimated SD. This was undone",
     "correct_sd": "An earlier release divided the effects by a wrong estimate of the SD. This was corrected",
-    "known_sd": "An earlier release divided the effects by a wrong estimate of the SD. A better-supported SD is now used",
+    "known_sd": "An earlier release did not use the right SD for the trait. This was corrected",
     "label_only": _RELABELLED, "labels_only": _RELABELLED,
     "sample_size_only": "An earlier release gave the wrong sample size",
 }

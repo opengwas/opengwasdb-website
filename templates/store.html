@@ -34,7 +34,7 @@
       </ul>
       {% if exclusions %}
       <h2>Analyses left out</h2>
-      <p class="intro">{{ exclusions | sum(attribute="n") | nf }} analyses are not in this release, for these reasons.</p>
+      <p class="intro">{% set n = exclusions | sum(attribute="n") %}{{ n | nf }} {{ "analysis is" if n == 1 else "analyses are" }} not in this release, for {{ "this reason" if exclusions | length == 1 else "these reasons" }}.</p>
       <ul class="plain" role="list">
       {% for x in exclusions %}<li>{{ x.reason | label("exclusion") }}: {{ x.n | nf }}</li>{% endfor %}
       </ul>

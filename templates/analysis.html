@@ -104,12 +104,12 @@
       <h2>Checks</h2>
       <dl class="facts">
         <dt>Allele frequencies</dt><dd>{% if a.eaf_orientation == "passed" %}{{ m.passed() }}<p class="dd-note">Compared with a reference, they show no sign of being for the wrong allele.</p>
-        {%- elif a.eaf_orientation == "unverified" %}{{ m.unchecked() }}<p class="dd-note">The study's frequencies could not be compared reliably with a reference.</p>
+        {%- elif a.eaf_orientation == "unverified" %}{{ m.unchecked() }}<p class="dd-note">The study gave no frequencies that could be compared reliably with a reference.</p>
         {%- else %}Not recorded{% endif %}</dd>
-        <dt>Effects</dt><dd>{% if a.effect_consistency == "passed" %}{{ m.passed() }}<p class="dd-note">In the variants sampled, p-values worked out from the effects and standard errors agree with the study's own. This cannot show a wrong direction, or a wrong scale that both share.</p>
+        <dt>Effects</dt><dd>{% if a.effect_consistency == "passed" %}{{ m.passed() }}<p class="dd-note">In the variants sampled, p-values worked out from the effects and standard errors are typically close to the study's own. This cannot show a wrong direction, or a wrong scale that both share.</p>
         {%- elif a.effect_consistency == "skipped" %}{{ m.unchecked() }}{% if a.effect_consistency_reason %}<p class="dd-note">{{ a.effect_consistency_reason | label("no_effect_check") }}</p>{% endif %}
         {%- else %}Not recorded{% endif %}</dd>
-        {% if a.completion_median_pearson_r is not none %}<dt>Imputation fit</dt><dd>{{ "%.2f" | format(a.completion_median_pearson_r) }} <span class="muted">(median correlation)</span><p class="dd-note">Between observed Z-scores and the imputation model's, across blocks of the genome, at variants used to fit the model. It does not test the imputed values.</p></dd>{% endif %}
+        {% if a.completion_median_pearson_r is not none %}<dt>Imputation fit</dt><dd>{{ "%.2f" | format(a.completion_median_pearson_r) }} <span class="muted">(median correlation)</span><p class="dd-note">Between observed Z-scores, adjusted for sample size where needed, and the imputation model's, across blocks of the genome, at variants used to fit the model. It does not test the imputed values.</p></dd>{% endif %}
       </dl>
     </section>
     <section>
