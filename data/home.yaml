@@ -1,88 +1,55 @@
-# Words on the home page (prototype variant D, approved as decision 11).
+# Words on the home page.
 #
-# Text in {{ double braces }} is filled in from the catalogue and the
-# benchmark records when the site is built. Reword freely around it, but keep
-# the braces and the name inside them. Markdown works in every piece of text.
-#
-# Rules from decision 11: numbers only ever come from data, and the statuses
-# under `ways` must be true on the day the site goes live.
+# Text in {{ double braces }} is filled in from the catalogue when the site is
+# built. Reword freely around it, but keep the braces and the name inside them.
+# Markdown works in every piece of text. Numbers only ever come from data, and
+# the statuses under `ways` must be true on the day the site goes live.
 
-title: An engine for GWAS summary data
+title: Find GWAS results by trait or gene
+# Filled in: analyses
 lede: >-
-  OpenGWAS harmonises published GWAS, imputes them to a shared set of
-  variants, and stores thousands of analyses as one compact table. Reading
-  across variants, regions or analyses takes milliseconds to seconds.
-points:
-  - text: Imputed against matched reference panels, with every imputed value flagged
-    href: "#imputed"
-  - text: About a tenth of the size of the source files
-    href: "#size"
-  - text: Milliseconds for a PheWAS, seconds for a whole region
-    href: "#demo"
-  - text: Use it on your laptop, a cluster or from your analysis tools
-    href: "#ways"
+  OpenGWAS brings together {{ analyses }} genetic association analyses of
+  diseases, traits, metabolites and gene expression, and puts them in one
+  consistent form.
+search:
+  label: Search by trait, gene, consortium or author
+  button: Search
+  try: "Try:"
+  # Searches that find something in the catalogue
+  examples: [type 2 diabetes, asthma, LDL cholesterol, vitamin D, PCSK9]
 
-demo:
-  # Filled in per Store: analyses, variants, variant, locus, hm3_millions, id, measured
-  axis_x: "{{ analyses }} analyses"
-  axis_y: "{{ variants }} variants"
-  caption: Rows are variants and columns are analyses. Highlighted squares are what the query reads.
-  shapes:
-    phewas:
-      what: One variant in every analysis
-      sub: "{{ variant }}, a PheWAS"
-    tophits:
-      what: Top hits for one analysis
-      sub: from the store's built-in index
-    hm3:
-      what: The HapMap3 variants for one analysis
-      sub: "{{ hm3_millions }} million variants, ready for LD score regression"
-    regional:
-      what: A 1 Mb region in every analysis
-      sub: "around {{ locus }}"
-    random_lookup_10_variants_100_analyses:
-      what: 10 variants in 100 analyses
-      sub: picked at random
-    bulk:
-      what: One whole analysis, genome-wide
-      sub: every association it has
-  # Filled in per query: count, time
-  result: "{{ count }} associations in {{ time }}."
-  fine: >-
-    Median of warm-cache runs on one server, on an earlier imputed build of
-    `{{ id }}`, measured {{ measured }}. Times include imputed values.
+# What the catalogue holds. `filter` is a filter of the Data page's search; the
+# count and the link are both made from it.
+holds:
+  title: What you can search
+  groups:
+    - name: Diseases and traits
+      what: From UK Biobank, FinnGen, the Million Veteran Program and studies in the GWAS Catalog
+      filter: {trait: phenotype}
+    - name: Gene expression
+      what: One analysis for each gene, in whole blood
+      filter: {trait: molecular, tissue: whole_blood}
+    - name: Metabolites
+      what: Levels and ratios, in plasma
+      filter: {trait: molecular, tissue: plasma}
+  ancestry: Analyses by ancestry
 
-imputed:
-  title: Imputed, and marked as imputed
-  # Filled in: imputed, genome_wide
-  body: |-
-    Most genome-wide stores are completed against an LD reference panel matched to their ancestry, so analyses from different studies line up on the same variants. Every imputed value is flagged, and any query can ask for observed values only.
-
-    So far {{ imputed }} of {{ genome_wide }} genome-wide analyses are imputed. The rest are observed-only.
-  before: As published
-  after: In the store
-  key: [Observed, Imputed, Missing]
-
-size:
-  title: About a tenth of the size
-  # Filled in: min_ratio, max_ratio, count_word, source_total, store_total
-  body: >-
-    When first measured, our imputed genome-wide stores were {{ min_ratio }} to
-    {{ max_ratio }} times smaller than the files they were built from, even with
-    the imputed values added. They have since been rebuilt, and new measurements
-    will follow. Across these {{ count_word }}, {{ source_total }} of source files
-    became {{ store_total }}: small enough to keep whole on your own disk or
-    cluster.
-  # Filled in per Store: source, store, ratio
-  row: "{{ source }} of source files, **{{ store }}** as a store, {{ ratio }} times smaller"
-  # Filled in: name, source, store
-  note: >-
-    Sparse data doesn't shrink. {{ name }}'s significant cis results were
-    already compact: {{ source }} as source files and {{ store }} as a store.
-  key: [Source files, Store]
+example:
+  title: What you get for each analysis
+  analysis: "OGS-00011:GCST006867"   # left out when the catalogue doesn't have it
+  # Filled in: sample_size, hits
+  caption: "{{ sample_size }} people, with {{ hits }} clumped hits at p ≤ 5×10⁻⁸ (orange dots)."
+  link: Open this analysis
+  shows:
+    - title: Where it came from
+      text: The study, its publication and its licence, with links to the source and to colocalisation results where there are any.
+    - title: What we did to it
+      text: One genome build, aligned alleles and a stated effect scale. Corrections are listed, and imputed values are always marked.
+    - title: What we checked
+      text: Whether the allele frequencies and the effects look right, or why we couldn't check them.
 
 ways:
-  title: Use it where you work
+  title: Ways to use the data
   items:
     # "Available now" once downloads.live is true in data/site.yaml
     - status: Coming soon
@@ -101,14 +68,14 @@ ways:
       title: From your analysis tools
       text: TwoSampleMR, gwasglue2 and the Genotype-Phenotype Map are moving to the new stores, with new R and Python packages.
       link: {text: See the tools, href: /tools/}
+  note: "Fast enough to query thousands of analyses at once, and small enough to keep on your own disk. [How it works](/how-it-works/)"
 
 routes:
-  # Filled in: analyses
-  - title: Browse the catalogue
+  - title: Using the current OpenGWAS?
     text: >-
-      Search {{ analyses }} analyses by trait, ancestry, tissue or source, and
-      download the whole catalogue as SQLite or TSV.
-    link: {text: Open the catalogue, href: /data/}
+      It closes on 31 March 2027. After that, ieugwasr, ieugwaspy and older
+      versions of TwoSampleMR will stop returning data.
+    link: {text: "What's changing, and how to move", href: /transition/}
   - title: Commercial use
     text: >-
       Free for non-commercial research. Companies need a licence, and licence

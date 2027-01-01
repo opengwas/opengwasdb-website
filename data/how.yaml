@@ -1,0 +1,78 @@
+# Words on the "How it works" page: the query tour, imputation and sizes.
+#
+# Text in {{ double braces }} is filled in from the catalogue and the
+# benchmark records when the site is built. Reword freely around it, but keep
+# the braces and the name inside them. Markdown works in every piece of text.
+# Numbers only ever come from data (decision 11).
+
+title: How it works
+lede: >-
+  OpenGWAS harmonises published GWAS, imputes them to a shared set of
+  variants, and stores thousands of analyses as one compact table. Reading
+  across variants, regions or analyses takes milliseconds to seconds.
+points:
+  - text: Milliseconds for a PheWAS, seconds for a whole region
+    href: "#demo"
+  - text: Imputed against matched reference panels, with every imputed value flagged
+    href: "#imputed"
+  - text: About a tenth of the size of the source files
+    href: "#size"
+
+demo:
+  # Filled in per Store: analyses, variants, variant, locus, hm3_millions, id, measured
+  axis_x: "{{ analyses }} analyses"
+  axis_y: "{{ variants }} variants"
+  caption: Rows are variants and columns are analyses. Highlighted squares are what the query reads.
+  shapes:
+    phewas:
+      what: One variant in every analysis
+      sub: "{{ variant }}, a PheWAS"
+    tophits:
+      what: Top hits for one analysis
+      sub: from the store's built-in index
+    hm3:
+      what: The HapMap3 variants for one analysis
+      sub: "{{ hm3_millions }} million variants, ready for LD score regression"
+    regional:
+      what: A 1 Mb region in every analysis
+      sub: "around {{ locus }}"
+    random_lookup_10_variants_100_analyses:
+      what: 10 variants in 100 analyses
+      sub: picked at random
+    bulk:
+      what: One whole analysis, genome-wide
+      sub: every association it has
+  # Filled in per query: count, time
+  result: "{{ count }} associations in {{ time }}."
+  fine: >-
+    Median of warm-cache runs on one server, on an earlier imputed build of
+    `{{ id }}`, measured {{ measured }}. Times include imputed values.
+
+imputed:
+  title: Imputed, and marked as imputed
+  # Filled in: imputed, genome_wide
+  body: |-
+    Most genome-wide stores are completed against an LD reference panel matched to their ancestry, so analyses from different studies line up on the same variants. Every imputed value is flagged, and any query can ask for observed values only.
+
+    So far {{ imputed }} of {{ genome_wide }} genome-wide analyses are imputed. The rest are observed-only.
+  before: As published
+  after: In the store
+  key: [Observed, Imputed, Missing]
+
+size:
+  title: About a tenth of the size
+  # Filled in: min_ratio, max_ratio, count_word, source_total, store_total
+  body: >-
+    When first measured, our imputed genome-wide stores were {{ min_ratio }} to
+    {{ max_ratio }} times smaller than the files they were built from, even with
+    the imputed values added. They have since been rebuilt, and new measurements
+    will follow. Across these {{ count_word }}, {{ source_total }} of source files
+    became {{ store_total }}: small enough to keep whole on your own disk or
+    cluster.
+  # Filled in per Store: source, store, ratio
+  row: "{{ source }} of source files, **{{ store }}** as a store, {{ ratio }} times smaller"
+  # Filled in: name, source, store
+  note: >-
+    Sparse data doesn't shrink. {{ name }}'s significant cis results were
+    already compact: {{ source }} as source files and {{ store }} as a store.
+  key: [Source files, Store]

@@ -18,14 +18,16 @@ import sys
 import time
 from itertools import batched, chain
 from pathlib import Path
+from urllib.parse import urlencode
 
 import jinja2
 from markupsafe import Markup
 
 from . import content, fmt
-from .app import MAX_DEPTH, PER_PAGE
+from .app import FILTERS, MAX_DEPTH, PER_PAGE
 from .catalog import Catalog
 from .render import environment, load_data, name_stores
+from .silhouette import svg
 
 ROOT = Path(__file__).resolve().parent.parent
 SITEMAP_CHUNK = 40_000          # the sitemap protocol allows 50,000 URLs per file
@@ -147,8 +149,30 @@ class Site:
             })
         return items
 
-    def home(self, totals: dict, stores: dict, meta: dict) -> dict:
-        copy, b = self.data["home"], self.bench
+    def home(self, totals: dict, meta: dict) -> dict:
+        copy, cat = self.data["home"], self.catalog
+        numbers = {"analyses": fmt.nf(totals["analyses"]), "stores": fmt.nf(totals["stores"]),
+                   "built": fmt.fdate(meta["built_at"])}
+        facets = cat.facets()
+        groups = []
+        for g in copy["holds"]["groups"]:
+            at = {cat.FACETS.index(FILTERS[k]): v for k, v in g["filter"].items()}
+            n = sum(row[-1] for row in facets if all(row[i] == v for i, v in at.items()))
+            if n:
+                groups.append({**g, "n": n, "href": "/data/?" + urlencode(g["filter"])})
+        example, a = None, cat.analysis(copy["example"]["analysis"])
+        layout = cat.silhouette_layout()
+        drawing = a and layout and svg(cat.silhouette(a["id"]), layout)
+        if drawing and a["sample_size"] and a["n_loci_5e8"]:
+            example = {"a": a, "drawing": drawing[0], "href": f"/data/analyses/{a['store_id']}/{a['analysis_id']}/",
+                       "caption": self.fill(copy["example"]["caption"], sample_size=fmt.nf(a["sample_size"]), hits=fmt.nf(a["n_loci_5e8"]))}
+        return {"words": copy, "lede": self.fill(copy["lede"], **numbers), "groups": groups, "example": example,
+                "ancestry": sorted(cat.ancestry(), key=lambda r: (r["code"] == "unassigned", -r["n"])),
+                "routes": copy["routes"], "updates_intro": self.fill(copy["updates"]["intro"], **numbers)}
+
+    def how(self, totals: dict, stores: dict) -> dict:
+        """The "How it works" page: the query tour, imputation and sizes."""
+        copy, b = self.data["how"], self.bench
         demo = []
         for rec in b["demo"]:
             sid = rec["store"]
@@ -183,11 +207,9 @@ class Site:
                                store=fmt.fbytes(r["store_bytes"]), ratio=f"{r['source_bytes'] / r['store_bytes']:.1f}"),
         } for r in size]
         sp = b["sparse_example"]
-        numbers = {"analyses": fmt.nf(totals["analyses"]), "stores": fmt.nf(totals["stores"]),
-                   "genome_wide": fmt.nf(totals["genome_wide"]), "imputed": fmt.nf(totals["imputed"]),
-                   "built": fmt.fdate(meta["built_at"])}
+        numbers = {k: fmt.nf(totals[k]) for k in ("genome_wide", "imputed")}
         return {
-            "words": copy, "numbers": numbers, "demo": demo, "first_shape": first_shape,
+            "words": copy, "demo": demo, "first_shape": first_shape,
             "demo_json": json.dumps({
                 "stores": demo, "cells": {k: demo_cells(k) for k in copy["demo"]["shapes"]},
                 "first": first_shape, "dwell": 3400}).replace("</", "<\\/"),  # safe inside <script>
@@ -206,8 +228,6 @@ class Site:
                 "note": self.fill(copy["size"]["note"], name=stores[sp["store"]]["source"] if sp["store"] in stores else sp["store"],
                                   source=fmt.fbytes(sp["source_bytes"]), store=fmt.fbytes(sp["store_bytes"])),
             },
-            "routes": [{**r, "text": self.fill(r["text"], **numbers)} for r in copy["routes"]],
-            "updates_intro": self.fill(copy["updates"]["intro"], **numbers),
         }
 
     def publish_catalogue(self) -> dict:
@@ -323,8 +343,10 @@ class Site:
         news.sort(key=lambda n: fmt.isodate(n["date"]) + str(n["date"])[10:], reverse=True)
 
         # Home
-        self.write("/", "home.html", section="home", home=self.home(totals, by_id, meta),
+        self.write("/", "home.html", section="home", home=self.home(totals, meta),
                    updates=[n for n in news if n["kind"] == "catalogue"][:3])
+
+        self.write("/how-it-works/", "how.html", section="about", how=self.how(totals, by_id))
 
         # Data: the catalogue and each Store Release. Analysis pages are made on request (sitegen/app.py).
         download = self.publish_catalogue()
