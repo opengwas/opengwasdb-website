@@ -196,6 +196,7 @@ def test_a_breakdown_gathers_the_small_groups():
     def of(**shares):
         return [(g["name"], round(g["share"], 4)) for g in mixture({f"ancestry_prop_{c}": shares.get(c, 0) for c in MIXTURE})]
     assert of(EUR=1.0) == [("European", 1.0)]
+    assert of(EUR=0.995, AFR=0.005) == [("European", 0.995)]
     assert of(EUR=0.9960, AFR=0.0040) == [("European", 0.996)]
     assert of(EUR=0.97, AFR=0.0099, AMR=0.0099, EAS=0.0102) == [("European", 0.97), ("East Asian", 0.0102), ("Other", 0.0198)]
     assert mixture({"id": "an older catalogue"}) == []

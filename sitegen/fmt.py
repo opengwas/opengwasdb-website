@@ -57,7 +57,7 @@ def mixture(a: dict) -> list[dict]:
     shown = sorted((code for code in MIXTURE if shares[code] >= 0.01), key=lambda code: -shares[code])
     rows = [{"code": code.lower(), "name": MIXTURE[code], "share": shares[code]} for code in shown]
     rest = sum(shares[code] for code in MIXTURE if code not in shown)
-    if rest >= 0.005:
+    if round(100 * rest) >= 1:  # as it is written
         rows.append({"code": "other", "name": "Other", "share": rest})
     return rows
 
