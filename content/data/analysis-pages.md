@@ -38,7 +38,7 @@ Rare variants are usually predicted less well. The plot leaves out frequencies w
 
 `r2_pred` is a prediction from the panel, and it can be wrong:
 
-- In tests against values that studies had measured, it was close for our European reference panel. For the small East Asian and African panels we used at first, it was too high, most of all between 0.5 and 0.8.
+- We tested it against values that studies had measured. With our European reference panel it was close in the European GWAS Catalog store, and can be somewhat high in others, such as FinnGen. With the small East Asian and African panels we used at first, it was much too high, most of all between 0.5 and 0.8.
 - We now use different panels for ancestries other than European, but have not shown that it is accurate for them. Pages that use them say that values may be too high.
 - It can also be wrong where the study's population differs from the panel's.
 
