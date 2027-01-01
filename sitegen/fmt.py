@@ -9,6 +9,10 @@ ANCESTRY = {
     "SAS": "South Asian", "META": "Multi-ancestry meta-analysis", "unassigned": "Not yet assigned",
 }
 
+# The groups an estimated breakdown is made of, in the order of their colours. AMR's reference is South American.
+MIXTURE = {"EUR": "European", "AFR": "African", "AMR": "South American", "EAS": "East Asian", "SAS": "South Asian",
+           "MID": "Middle Eastern", "NAF": "North African"}
+
 # Plain-English labels for coded catalogue values. Anything missing falls back
 # to the code with underscores turned into spaces.
 LABELS = {
@@ -41,6 +45,21 @@ def label(kind: str, code) -> str:
 
 def ancestry(code) -> str:
     return ANCESTRY.get(code or "unassigned", code)
+
+
+def mixture(a: dict) -> list[dict]:
+    """An Analysis's estimated shares of ancestry, largest first; the groups under 1% are one "Other" at the end.
+
+    Empty where the catalogue has no estimate, or is too old to hold any."""
+    shares = {code: a.get(f"ancestry_prop_{code}") for code in MIXTURE}
+    if None in shares.values():
+        return []
+    shown = sorted((code for code in MIXTURE if shares[code] >= 0.01), key=lambda code: -shares[code])
+    rows = [{"code": code.lower(), "name": MIXTURE[code], "share": shares[code]} for code in shown]
+    rest = sum(shares[code] for code in MIXTURE if code not in shown)
+    if rest >= 0.005:
+        rows.append({"code": "other", "name": "Other", "share": rest})
+    return rows
 
 
 def nf(n) -> str:

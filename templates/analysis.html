@@ -33,6 +33,11 @@
       <dl class="facts">
         <dt>Ancestry</dt><dd>{{ a.ancestry_category | ancestry }}{% if a.source_ancestry_label and (a.source_ancestry_label | lower) != (a.ancestry_category | ancestry | lower) %} <span class="muted">(source: {{ a.source_ancestry_label }})</span>{% endif %}</dd>
         <dt>How ancestry was assigned</dt><dd>{{ a.ancestry_assignment_method | label("ancestry_method") }}</dd>
+        {% set mix = a | mixture %}
+        {% if mix %}<dt>Ancestry breakdown</dt><dd>
+          <span class="mix" aria-hidden="true">{% for g in mix %}<span class="mix-{{ g.code }}" style="flex-grow:{{ '%.4f' % g.share }}"></span>{% endfor %}</span>
+          <ul class="mix-key">{% for g in mix %}<li><span class="dot mix-{{ g.code }}" aria-hidden="true"></span>{{ g.name }} {{ '%.0f' % (100 * g.share) }}%</li>{% endfor %}</ul>
+          <p class="mix-note">Estimated from the study's allele frequencies. These are shares of ancestry, not of participants, and small ones can be error in the estimate.</p></dd>{% endif %}
         <dt>Sample size</dt><dd>{% if a.sample_size %}{{ a.sample_size | nf }}{% if a.sample_size_kind == "variant_level" %} (varies by variant){% endif %}{% else %}Not recorded{% endif %}</dd>
         {% if a.n_cases %}<dt>Cases and controls</dt><dd>{{ a.n_cases | nf }} cases, {{ a.n_controls | nf if a.n_controls else "unknown" }} controls</dd>{% endif %}
       </dl>
