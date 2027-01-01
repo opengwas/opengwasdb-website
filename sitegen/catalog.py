@@ -119,8 +119,11 @@ class Catalog:
         rows = self._rows("select bins, leads from silhouettes where id = ?", id)
         return (rows[0]["bins"], rows[0]["leads"]) if rows else None
 
-    def has_imputation(self) -> bool:
-        return bool(self._rows("select 1 from sqlite_master where type = 'table' and name = 'imputation_quality'"))
+    def imputation_bands(self) -> list[float]:
+        """Where each band of allele frequency starts, or nothing in a catalogue from before it had any."""
+        if not self._rows("select 1 from sqlite_master where type = 'table' and name = 'imputation_quality'"):
+            return []
+        return [r["maf_from"] for r in self._rows("select distinct maf_from from imputation_quality order by 1")]
 
     def imputation(self, id: str) -> list[dict]:
         """Its imputed associations by band of allele frequency, rarest first; none where nothing was imputed."""

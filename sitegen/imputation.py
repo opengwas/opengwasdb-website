@@ -20,8 +20,9 @@ def bands(rows: list[dict]) -> list[dict]:
             for r in rows if r["n"] >= FEWEST]
 
 
-def svg(drawn: list[dict]) -> str | None:
-    """The plot of what `bands` gave, or None where that is nothing."""
+def svg(drawn: list[dict], starts: list[float]) -> str | None:
+    """The plot of what `bands` gave, or None where that is nothing. `starts` is where every band the catalogue
+    has starts, so that one left out between two that are drawn keeps its place."""
     if not drawn:
         return None
     first, last = drawn[0], drawn[-1]
@@ -29,11 +30,8 @@ def svg(drawn: list[dict]) -> str | None:
     if last is not first:
         label += f", and {last['r2_mean']:.2f} at {last['name'].lower()}"
     y = lambda r2: f"{TOP + (1 - r2) * PLOT:.1f}"
-    slots = []  # a band each, and an empty one where bands between two that are drawn were left out
-    for r in drawn:
-        if slots and slots[-1]["maf_to"] != r["maf_from"]:
-            slots.append({"maf_from": slots[-1]["maf_to"], "maf_to": r["maf_from"]})
-        slots.append(r)
+    held = {r["maf_from"]: r for r in drawn}
+    slots = [held.get(s, {"maf_from": s}) for s in starts if first["maf_from"] <= s <= last["maf_from"]]
     bottom, step = TOP + PLOT, (100 - LEFT - 2) / len(slots)
     parts = [f'<svg class="quality" width="100%" height="{bottom + BOTTOM}" role="img" aria-label="{label}.">']
     for tick in (0, 0.2, 0.4, 0.6, 0.8, 1):

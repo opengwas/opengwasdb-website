@@ -252,24 +252,24 @@ def test_checks_and_corrections_show_when_the_catalogue_has_them(app, site, tmp_
 def test_imputation_quality_is_drawn_by_allele_frequency(app, tmp_path):
     """It is newer than the fixture (opengwasdb-stores #424), so it is added to a copy of it."""
     shutil.copytree(FIXTURE, tmp_path / "catalog", symlinks=True)
-    bands = ((0.005, 0.01, 99, 0.5), (0.01, 0.02, 1234, 0.5), (0.02, 0.05, 7, 0.1), (0.05, 0.1, 100, 0.75), (0.1, 0.2, 100, 0.875))
+    bands = ((0.002, 0.005, 1234, 0.5), (0.005, 0.01, 99, 0.5), (0.02, 0.05, 100, 0.75), (0.05, 0.1, 100, 0.875))
     with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
         drawn, few = (r[0] for r in db.execute("select id from listed_analyses order by id limit 2"))
         db.execute("drop table if exists imputation_quality")
         db.execute("create table imputation_quality (id, maf_from, maf_to, n, r2_mean, r2_p5, r2_p25, r2_p50, r2_p75, r2_p95)")
         db.executemany("insert into imputation_quality values (?, ?, ?, ?, ?, 0.05, 0.25, 0.5, 0.75, 0.95)",
-                       [(drawn, *b) for b in bands] + [(few, *bands[0])])
+                       [(drawn, *b) for b in bands] + [(few, 0.01, 0.02, 99, 0.5)])
     build(tmp_path / "catalog", tmp_path / "_site")
     new = App(tmp_path / "_site")
     page = get(new, f"/data/analyses/{drawn.replace(':', '/')}/")[2].decode()
     svg = ElementTree.fromstring(re.search(r'<svg class="quality".*?</svg>', page)[0])
-    assert svg.get("aria-label") == ("Mean predicted r² by minor allele frequency: 0.50 at 1–2%, and 0.88 at 10–20%.")
+    assert svg.get("aria-label") == ("Mean predicted r² by minor allele frequency: 0.50 at 0.2–0.5%, and 0.88 at 5–10%.")
     assert [g.find("title").text for g in svg.iter("g")] == [
-        "1–2%: mean 0.50, 1,234 variants", "5–10%: mean 0.75, 100 variants", "10–20%: mean 0.88, 100 variants"]
-    # The band left out between two that are drawn keeps its place.
-    assert [t.text for t in svg.iter("text") if t.get("class") == "edge"] == ["1", "2", "5", "10", "20"]
+        "0.2–0.5%: mean 0.50, 1,234 variants", "2–5%: mean 0.75, 100 variants", "5–10%: mean 0.88, 100 variants"]
+    # The two bands left out keep their places: one has too few variants, and this analysis has none in the other.
+    assert [t.text for t in svg.iter("text") if t.get("class") == "edge"] == ["0.2", "0.5", "1", "2", "5", "10"]
     at = [float(c.get("cx")[:-1]) for c in svg.iter("circle")]
-    assert at[1] - at[0] == pytest.approx(2 * (at[2] - at[1]), abs=0.02)
+    assert at[1] - at[0] == pytest.approx(3 * (at[2] - at[1]), abs=0.02)
     assert page.count('<th scope="row">') == 3 and "<td class=\"num\">1,234</td>" in page
     assert "Imputation quality" not in get(new, f"/data/analyses/{few.replace(':', '/')}/")[2].decode()
 
