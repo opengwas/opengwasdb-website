@@ -158,6 +158,8 @@ td .bean { vertical-align: -2px; }
 .mix-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; }
 .mix-key .dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
 .dd-note { margin-top: 6px; color: var(--muted); font-size: 0.88rem; }
+.facts dd > p:not(.dd-note) + p { margin-top: 6px; }
+.passed { color: var(--teal); font-weight: 600; }
 .mix-eur { background: var(--teal); }
 .mix-afr { background: var(--terracotta); }
 .mix-amr { background: var(--sage); }

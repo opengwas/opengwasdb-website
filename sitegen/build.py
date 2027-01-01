@@ -354,7 +354,7 @@ class Site:
         self.write("/data/stores/", "stores.html", section="data", stores=stores)
         for s in stores:
             self.write(f"/data/stores/{s['id']}/", "store.html", section="data", store=s, archive=archives.get(s["id"]),
-                       licences=cat.licences(s["id"]), ancestry=cat.ancestry(s["id"]),
+                       licences=cat.licences(s["id"]), exclusions=cat.exclusions(s["id"]), ancestry=cat.ancestry(s["id"]),
                        analyses=cat.analyses(s["id"], limit=25))
         # Tools
         tools = []

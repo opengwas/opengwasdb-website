@@ -87,3 +87,7 @@
 {{ code | label("layout") }}
 {%- if code in ("dense", "ragged", "hybrid") %}<p class="dd-note">{{ code | label("layout_meaning") }}</p>{% endif %}
 {%- endmacro %}
+
+{# A check that could not be made must never look like one that passed. #}
+{% macro passed() %}<span class="passed"><span aria-hidden="true">✓</span> Passed</span>{% endmacro %}
+{% macro unchecked() %}<span class="muted">Could not be checked</span>{% endmacro %}

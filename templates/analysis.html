@@ -97,5 +97,29 @@
       </dl>
     </section>
   </div>
+
+  {% if a.eaf_orientation is defined %}
+  <div class="cols">
+    <section>
+      <h2>Checks</h2>
+      <dl class="facts">
+        <dt>Allele frequencies</dt><dd>{% if a.eaf_orientation == "passed" %}{{ m.passed() }}<p class="dd-note">They agree with a reference, so they are given for the right allele.</p>
+        {%- elif a.eaf_orientation == "unverified" %}{{ m.unchecked() }}<p class="dd-note">Too few allele frequencies to compare with a reference.</p>
+        {%- else %}Not recorded{% endif %}</dd>
+        <dt>Effects</dt><dd>{% if a.effect_consistency == "passed" %}{{ m.passed() }}<p class="dd-note">With their standard errors, they agree with the study's own p-values. This does not check the scale or direction.</p>
+        {%- elif a.effect_consistency == "skipped" %}{{ m.unchecked() }}{% if a.effect_consistency_reason %}<p class="dd-note">{{ a.effect_consistency_reason | label("no_effect_check") }}</p>{% endif %}
+        {%- else %}Not recorded{% endif %}</dd>
+        {% if has_imputed and a.completion_median_pearson_r is not none %}<dt>Imputation fit</dt><dd>{{ "%.2f" | format(a.completion_median_pearson_r) }} <span class="muted">(median correlation)</span><p class="dd-note">Between the study's Z-scores and the imputation model's, at variants used to fit the model. It does not test the imputed values.</p></dd>{% endif %}
+      </dl>
+    </section>
+    <section>
+      <h2>Corrections and conversions</h2>
+      <dl class="facts">
+        {% if a.lifted_from %}<dt>Genome build</dt><dd>Converted from {{ a.lifted_from }} to GRCh38</dd>{% endif %}
+        <dt>Corrections</dt><dd>{% for words in a.corrections | corrections %}<p>{{ words }}.</p>{% else %}None recorded{% endfor %}</dd>
+      </dl>
+    </section>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}
