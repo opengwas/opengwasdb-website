@@ -365,6 +365,8 @@ class Site:
                 if v not in ("yes", "in progress", "no", "unknown"):
                     raise ValueError(f"data/tools.yaml: {t['name']}: {k} is {v!r}")
                 t[k] = v
+            if t["new"] == "no" and t["legacy"] != "yes":
+                raise ValueError(f"data/tools.yaml: {t['name']} is listed as a legacy tool, so `legacy` must be yes")
             tools.append(t)
         self.write("/tools/", "tools.html", section="tools", tools=tools)
 
