@@ -22,7 +22,7 @@ LABELS = {
     "tissue": {"whole_blood": "Whole blood", "plasma": "Plasma"},
     "trait_class": {"phenotype": "Phenotype", "molecular": "Molecular trait"},
     "outcome_type": {"binary": "Binary", "continuous": "Continuous"},
-    "year_kind": {"published": "Published", "released": "Released", "recorded": "Year recorded"},
+    "year_kind": {"published": "Published", "released": "Released by source", "recorded": "Year given by source"},
 }
 
 

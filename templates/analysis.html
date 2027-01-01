@@ -45,7 +45,7 @@
         <dt>Source's ID</dt><dd><code>{{ a.source_analysis_id or a.analysis_id }}</code></dd>
         {% if a.consortium %}<dt>Consortium</dt><dd>{{ a.consortium }}</dd>{% endif %}
         {% if a.first_author %}<dt>First author</dt><dd>{{ a.first_author }}</dd>{% endif %}
-        {% if a.year is defined and a.year %}<dt>{{ a.year_kind | label("year_kind") }}</dt><dd>{{ a.year }}</dd>{% endif %}
+        {% if a.year is defined and a.year_kind is defined and a.year and a.year_kind %}<dt>{{ a.year_kind | label("year_kind") }}</dt><dd>{{ a.year }}</dd>{% endif %}
         {% if a.publication_doi %}<dt>DOI</dt><dd><a href="https://doi.org/{{ a.publication_doi }}">{{ a.publication_doi }}</a></dd>{% endif %}
         {% if a.publication_pmid %}<dt>PubMed</dt><dd><a href="https://pubmed.ncbi.nlm.nih.gov/{{ a.publication_pmid }}/">{{ a.publication_pmid }}</a></dd>{% endif %}
         <dt>Licence</dt><dd>{{ a.license or "Not recorded yet" }}</dd>

@@ -60,25 +60,26 @@ def test_every_listed_analysis_has_a_page_and_is_in_the_sitemap(app, site):
 
 
 def test_a_page_says_what_its_year_is(app, tmp_path):
-    """The year's columns are newer than the fixture (opengwasdb-stores #424), so they are added to a copy of it."""
+    """The year's columns (opengwasdb-stores #424) are optional, and added to a copy of a fixture without them."""
     ids = [r[0] for r in ask("select id from listed_analyses order by id limit 4")]
 
     def source(app, id):
         body = get(app, f"/data/analyses/{id.replace(':', '/')}/")[2].decode()
         return re.search(r"<h2>Source</h2>.*?</dl>", body, re.S)[0]
 
-    kinds = {"published": "Published", "released": "Released", "recorded": "Year recorded"}
-    assert not any(f"<dt>{name}</dt>" in source(app, id) for id in ids for name in kinds.values())
+    kinds = {"published": "Published", "released": "Released by source", "recorded": "Year given by source"}
     shutil.copytree(FIXTURE, tmp_path / "catalog", symlinks=True)
     with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
-        db.execute("alter table analyses add column year integer")
-        db.execute("alter table analyses add column year_kind text")
+        has = {r[1] for r in db.execute("pragma table_info(analyses)")}
+        for column in {"year", "year_kind"} - has:
+            db.execute(f"alter table analyses add column {column}")
+        db.execute("update analyses set year = null, year_kind = null")
         db.executemany("update analyses set year = 2022, year_kind = ? where id = ?", zip(kinds, ids))
     build(tmp_path / "catalog", tmp_path / "_site")
     dated = App(tmp_path / "_site")
     for id, name in zip(ids, kinds.values()):
         assert f"<dt>{name}</dt><dd>2022</dd>" in source(dated, id)
-    assert source(dated, ids[3]) == source(app, ids[3])
+    assert not any(f"<dt>{name}</dt>" in source(dated, ids[3]) for name in kinds.values())
 
 
 def test_unknown_addresses_get_the_sites_404_page(app, site):
