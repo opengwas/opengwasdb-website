@@ -91,3 +91,6 @@
 {# A check that could not be made must never look like one that passed. #}
 {% macro passed() %}<span class="passed"><span aria-hidden="true">✓</span> Passed</span>{% endmacro %}
 {% macro unchecked() %}<span class="muted">Could not be checked</span>{% endmacro %}
+
+{# A link to one part of content/data/analysis-pages.md. #}
+{% macro meaning(anchor, what) %}<a href="/data/analysis-pages/#{{ anchor }}">What {{ what }} {{ "mean" if what == "these checks" else "means" }}</a>{% endmacro %}

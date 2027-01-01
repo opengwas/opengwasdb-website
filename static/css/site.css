@@ -144,6 +144,19 @@ td .bean { vertical-align: -2px; }
 .silhouette .even { opacity: 0.75; }
 .silhouette .line { fill: none; stroke: var(--ink); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
 .silhouette .lead { fill: none; stroke: #b5542c; stroke-width: 6px; stroke-linecap: round; vector-effect: non-scaling-stroke; } /* --terracotta, darkened to 4.9:1 on white */
+.chart { margin: 0; }
+.chart .axis { margin: 0; color: var(--muted); font-size: 0.88rem; }
+.chart .across { text-align: center; padding-left: 9%; }
+.chart figcaption { margin-top: 10px; }
+.quality { display: block; overflow: visible; }
+.quality text { font-size: 0.8rem; fill: var(--muted); }
+.quality .scale { text-anchor: end; }
+.quality .edge { text-anchor: middle; }
+.quality .grid { stroke: var(--rule); }
+.quality .whisker { stroke: var(--teal); stroke-width: 2px; }
+.quality .box { fill: #b4c8c8; stroke: var(--teal); stroke-width: 1.5px; }
+.quality .mean { fill: var(--ink); stroke: var(--paper); stroke-width: 2px; }
+.as-table { margin-top: 12px; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 56px; align-items: start; }
 .cols h2 { font-size: var(--s1); margin: 32px 0 12px; }
 .cols > * > h2:first-child { margin-top: 0; }

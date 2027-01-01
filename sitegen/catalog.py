@@ -119,6 +119,13 @@ class Catalog:
         rows = self._rows("select bins, leads from silhouettes where id = ?", id)
         return (rows[0]["bins"], rows[0]["leads"]) if rows else None
 
+    def has_imputation(self) -> bool:
+        return bool(self._rows("select 1 from sqlite_master where type = 'table' and name = 'imputation_quality'"))
+
+    def imputation(self, id: str) -> list[dict]:
+        """Its imputed associations by band of allele frequency, rarest first; none where nothing was imputed."""
+        return self._rows("select * from imputation_quality where id = ? order by maf_from", id)
+
     def completion_panels(self) -> dict[str, dict]:
         """The LD panel each Store's imputed associations came from, by store id; none in an older catalogue.
         `name` is the panel's sources without the ids and citations in brackets."""
