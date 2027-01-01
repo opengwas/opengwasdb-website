@@ -20,7 +20,7 @@ LABELS = {
     # What each layout means for someone reading an Analysis. The definitions are in opengwasdb's CONTEXT.md.
     "layout_meaning": {
         "dense": "Every analysis in this store shares one list of variants, with a value or a gap for each.",
-        "ragged": "Each analysis keeps its own list of variants, so the lists differ between analyses.",
+        "ragged": "Each analysis keeps its own list of variants, so the lists can differ between analyses.",
         "hybrid": "Every analysis shares one list of variants, with a value or a gap for each. "
                   "Variants a study has beyond that list are kept separately, and are never imputed."},
     "completion_state": {"reference_completed": "Imputed (reference-completed)", "observed_only": "Observed values only"},
