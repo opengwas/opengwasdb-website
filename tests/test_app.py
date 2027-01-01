@@ -3,6 +3,7 @@ import json
 import re
 import shutil
 import sqlite3
+import zlib
 from io import BytesIO
 from pathlib import Path
 
@@ -11,6 +12,7 @@ import pytest
 from sitegen import app as app_module
 from sitegen.app import App, match
 from sitegen.build import build
+from sitegen.fmt import sig
 from sitegen.check import check
 
 FIXTURE = Path(__file__).parent / "fixtures" / "catalog"
@@ -80,6 +82,95 @@ def test_a_page_says_what_its_year_is(app, tmp_path):
     for id, name in zip(ids, kinds.values()):
         assert f"<dt>{name}</dt><dd>2022</dd>" in source(dated, id)
     assert not any(f"<dt>{name}</dt>" in source(dated, ids[3]) for name in kinds.values())
+
+
+def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(app, tmp_path):
+    """Both are newer than the fixture (opengwasdb-stores #424), so they are added to a copy of it."""
+    a, b, c, d = [r[0] for r in ask("select id from listed_analyses order by id limit 4")]
+    page = lambda app, id: get(app, f"/data/analyses/{id.replace(':', '/')}/")[2].decode()
+    layout = {"chromosomes": [["1", 2], ["2", 3]], "steps": 6, "linear_to": 10.0, "threshold": 5e-4}
+    shutil.copytree(FIXTURE, tmp_path / "catalog", symlinks=True)
+    with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
+        has = {r[1] for r in db.execute("pragma table_info(analyses)")}
+        for column in {"n_hits_5e8", "n_hits_5e6", "n_hits_5e4", "n_loci_5e8", "completion_n_imputed_total"} - has:
+            db.execute(f"alter table analyses add column {column}")
+        db.execute("update analyses set n_hits_5e8 = null")
+        db.execute("""update analyses set n_hits_5e8 = 1200, n_hits_5e6 = 3400, n_hits_5e4 = 56000, n_loci_5e8 = 7,
+                      completion_n_imputed_total = 8900000 where id = ?""", (a,))
+        if "n_observed" not in has:
+            db.execute("alter table analyses add column n_observed")
+        if "eaf_source" not in has:
+            db.execute("alter table analyses add column eaf_source")
+        if not any(r[1] == "completion_panel" for r in db.execute("pragma table_info(stores)")):
+            db.execute("alter table stores add column completion_panel")
+        db.execute("update stores set completion_panel = (select min(ld_id) from ld_resources where kind = 'ld_panel')")
+        db.execute("update ld_resources set source_panel = 'Panel A (Store X) and B (ref)' where kind = 'ld_panel'")
+        db.execute("update analyses set n_observed = 7600000, original_sd = 23530.3, "
+                   "original_sd_method = 'estimated_from_source_maf' where id = ?", (a,))
+        db.execute("drop table if exists silhouettes")
+        db.execute("create table silhouettes (id text primary key, bins blob not null, leads blob not null)")
+        db.execute("insert or replace into catalog_meta values ('silhouette_layout', ?)", (json.dumps(layout),))
+        db.executemany("insert into silhouettes values (?, ?, ?)",
+                       [(a, zlib.compress(bytes([60, 60, 0, 24, 0])), zlib.compress(bytes([0, 3, 0, 0, 0]))),
+                        (b, zlib.compress(bytes(5)), zlib.compress(bytes(5))),
+                        (d, zlib.compress(bytes([60] * 5)), zlib.compress(bytes([1, 1, 1, 0, 0])))])
+    build(tmp_path / "catalog", tmp_path / "_site")
+    new = App(tmp_path / "_site")
+    html = page(new, a)
+    assert "<dd>7,600,000 " in html and "<dd>8,900,000 " in html and "summary statistics imputation" in html and "7 at p" in html
+    assert re.search(r'<a href="/data/ld/OGL-\d+/">Panel A and B</a>', html) and "Imputed variants use the imputation panel's" in html
+    assert "<dd>23,500 " in html and "divided by this SD" in html
+    assert "<dt>Observed variants</dt>" not in page(new, b)
+    assert re.search(r"1,200 at p.*3,400 at p.*56,000 at p", html)
+    # Chromosome 1's two equal slices are one bar; chromosome 2's is in the other shade, with gaps either side.
+    top = 60 / 6 * 1.04 if 60 / 6 * 1.04 > 7.30103 * 1.6 else 7.30103 * 1.6
+    assert f'<path d="M0 100V{100 - 1000 / top:.1f}H4V100Z"/><path class="even" d="M6 100V{100 - 400 / top:.1f}H8V100Z"/>' in html
+    # One dot on the second slice, however many clumped hits it has.
+    assert f'<path class="lead" d="M3 {100 - 1000 / top:.1f}h0"/></svg>' in html and "A dot marks" in html
+    assert 'class="lead"' not in page(new, d) and "Most parts have a clumped hit" in page(new, d)
+    for id in (b, c):  # one with nothing below the threshold, one with no silhouette
+        assert "<svg class=\"silhouette\"" not in page(new, id) and "<dt>All hits</dt>" not in page(new, id)
+    assert 'aria-label="Manhattan plot outline. Peaks reach the line on chromosome 1. Clumped hits are on chromosome 1."' in html
+
+
+def test_a_frequency_source_shows_in_a_catalogue_without_counts(tmp_path):
+    shutil.copytree(FIXTURE, tmp_path / "catalog", symlinks=True)
+    with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
+        has = {r[1] for r in db.execute("pragma table_info(analyses)")}
+        for column in ("n_hits_5e8", "completion_n_imputed_total"):
+            if column in has:
+                db.execute(f"alter table analyses drop column {column}")
+        if "eaf_source" not in has:
+            db.execute("alter table analyses add column eaf_source")
+        ids = [r[0] for r in db.execute("select id from listed_analyses order by id limit 2")]
+        db.executemany("update analyses set eaf_source = ? where id = ?", zip(("study", "reference_panel"), ids))
+    build(tmp_path / "catalog", tmp_path / "_site")
+    new = App(tmp_path / "_site")
+    pages = [get(new, f"/data/analyses/{id.replace(':', '/')}/")[2].decode() for id in ids]
+    assert "<dd>From the study. Imputed variants use the imputation panel's.</dd>" in pages[0] and "<dd>From a reference panel" in pages[1]
+
+
+def test_an_sd_has_three_significant_figures():
+    assert [sig(x) for x in (0.14831, 0.00389251, 0.99999, 12.813, 23530.3)] == ["0.148", "0.00389", "1.00", "12.8", "23,500"]
+
+
+def test_an_sd_far_from_one_contradicts_an_original_scale_in_sd_units(tmp_path):
+    shutil.copytree(FIXTURE, tmp_path / "catalog", symlinks=True)
+    cases = ((0.49, "estimated_from_source_maf", "sd", "Not recorded"), (12.8, "source_provided", "sd", "Not recorded"),
+             (0.5, "estimated_from_source_maf", "sd", "Standard deviation units"),
+             (2, "estimated_from_reference_maf", "sd", "Standard deviation units"),
+             (12.8, "declared_standardised", "sd", "Standard deviation units"),
+             (None, "estimated_from_source_maf", "sd", "Standard deviation units"),
+             (12.8, "estimated_from_source_maf", "metres", "Metres"))
+    with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
+        ((id,),) = db.execute("select id from listed_analyses limit 1")
+    for n, (sd, method, scale, shown) in enumerate(cases):
+        with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
+            db.execute("update analyses set original_sd = ?, original_sd_method = ?, original_effect_scale = ? where id = ?",
+                       (sd, method, scale, id))
+        build(tmp_path / "catalog", tmp_path / f"_site{n}")
+        html = get(App(tmp_path / f"_site{n}"), f"/data/analyses/{id.replace(':', '/')}/")[2].decode()
+        assert f"<dt>Original scale</dt><dd>{shown}</dd>" in html, (sd, method, scale)
 
 
 def test_unknown_addresses_get_the_sites_404_page(app, site):

@@ -139,9 +139,15 @@ td .bean { vertical-align: -2px; }
 .anc .fill { display: block; height: 100%; background: var(--teal); border-radius: 5px; }
 .anc .num { text-align: right; font-variant-numeric: tabular-nums; }
 
+.manhattan { margin: 0 0 40px; }
+.silhouette { display: block; width: 100%; height: 110px; overflow: visible; fill: var(--teal); }
+.silhouette .even { opacity: 0.75; }
+.silhouette .line { fill: none; stroke: var(--ink); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.silhouette .lead { fill: none; stroke: #b5542c; stroke-width: 6px; stroke-linecap: round; vector-effect: non-scaling-stroke; } /* --terracotta, darkened to 4.9:1 on white */
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 56px; align-items: start; }
 .cols h2 { font-size: var(--s1); margin: 32px 0 12px; }
-.cols > :first-child > h2:first-child, .cols aside > h2:first-child { margin-top: 0; }
+.cols > * > h2:first-child { margin-top: 0; }
+.cols + .cols { margin-top: 40px; }
 .facts { display: grid; grid-template-columns: 12em minmax(0, 1fr); gap: 0; margin: 0; }
 .facts dt, .facts dd { padding: 8px 0; border-top: 1px solid var(--rule); }
 .facts dt { color: var(--muted); padding-right: 16px; }

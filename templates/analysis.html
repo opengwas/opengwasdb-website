@@ -11,6 +11,13 @@
     <p class="lede"><code>{{ a.id }}</code></p>
   </header>
 
+  {% if silhouette %}
+  <figure class="manhattan">
+    {{ silhouette | safe }}
+    <figcaption class="fine">The strongest association in each part of the genome, from chromosome 1 to X. The dashed line is p = 5×10<sup>−8</sup>, and heights are compressed for p below 10<sup>−10</sup>. {% if marks == "dots" %}A dot marks a part with at least one clumped hit. {% elif marks == "most" %}Most parts have a clumped hit, so they are not marked. {% endif %}{% if store.association_coverage == "signals_only" %}This store keeps only the regions with signals, so a gap can mean that nothing was kept there.{% else %}A gap means that nothing reached p = 5×10<sup>−4</sup> there, or that the study has no data there.{% endif %}</figcaption>
+  </figure>
+  {% endif %}
+
   <div class="cols">
     <section>
       <h2>Trait</h2>
@@ -29,12 +36,6 @@
         <dt>Sample size</dt><dd>{% if a.sample_size %}{{ a.sample_size | nf }}{% if a.sample_size_kind == "variant_level" %} (varies by variant){% endif %}{% else %}Not recorded{% endif %}</dd>
         {% if a.n_cases %}<dt>Cases and controls</dt><dd>{{ a.n_cases | nf }} cases, {{ a.n_controls | nf if a.n_controls else "unknown" }} controls</dd>{% endif %}
       </dl>
-
-      <h2>Effects</h2>
-      <dl class="facts">
-        <dt>Effect sizes stored as</dt><dd>{{ a.stored_effect_scale | label("effect_scale") }}</dd>
-        {% if a.original_effect_scale and a.original_effect_scale != a.stored_effect_scale %}<dt>As published</dt><dd>{{ a.original_effect_scale | label("effect_scale") }}</dd>{% endif %}
-      </dl>
     </section>
 
     <aside>
@@ -51,6 +52,44 @@
         <dt>Licence</dt><dd>{{ a.license or "Not recorded yet" }}</dd>
       </dl>
     </aside>
+  </div>
+
+  <div class="cols">
+      {% set counted = a.n_hits_5e8 is defined and a.n_hits_5e8 is not none %}
+      {% set clumped = a.n_loci_5e8 is defined and a.n_loci_5e8 is not none %}
+      {% set observed = a.n_observed is defined and a.n_observed is not none %}
+      {% set frequencies = a.eaf_source if a.eaf_source is defined else none %}
+      {% set imputed = a.completion_n_imputed_total if a.completion_n_imputed_total is defined else none %}
+      {% set has_imputed = imputed or (imputed is none and store.completion_state == "reference_completed") %}
+      {% if counted or clumped or observed or frequencies %}
+    <section>
+      <h2>Associations</h2>
+      <dl class="facts">
+        {% if observed %}<dt>Observed variants</dt><dd>{{ a.n_observed | nf }} <span class="muted">({% if store.association_coverage == "signals_only" %}from the study, in the regions this store keeps{% elif store.association_coverage == "cis" %}from the study, near the gene{% else %}from the study{% endif %})</span></dd>{% endif %}
+        {% if imputed is not none %}<dt>Imputed variants</dt><dd>{{ imputed | nf }} <span class="muted">(summary statistics imputation by OpenGWAS)</span></dd>
+        {% if panel and imputed %}<dt>Imputation panel</dt><dd><a href="/data/ld/{{ panel.id }}/">{{ panel.name }}</a></dd>{% endif %}{% endif %}
+        {% if counted or frequencies %}<dt>Allele frequencies</dt><dd>{% if frequencies == "reference_panel" %}From a reference panel, for some or all variants{% else %}From the study{% if has_imputed %}. Imputed variants use the imputation panel's.{% endif %}{% endif %}</dd>{% endif %}
+        {% if clumped %}<dt>Clumped hits</dt><dd>{{ a.n_loci_5e8 | nf }} at p ≤ 5×10<sup>−8</sup>{% if store.completion_state == "reference_completed" %} <span class="muted">(observed variants only)</span>{% endif %}</dd>{% endif %}
+        {% if counted %}<dt>All hits</dt><dd>{{ a.n_hits_5e8 | nf }} at p ≤ 5×10<sup>−8</sup>{% if a.n_hits_5e6 is not none %}<br>{{ a.n_hits_5e6 | nf }} at p ≤ 5×10<sup>−6</sup>{% endif %}{% if a.n_hits_5e4 is not none %}<br>{{ a.n_hits_5e4 | nf }} at p ≤ 5×10<sup>−4</sup>{% endif %}</dd>{% endif %}
+      </dl>
+    </section>
+      {% endif %}
+    <section>
+      <h2>Effects</h2>
+      <dl class="facts">
+        <dt>Stored scale</dt><dd>{{ a.stored_effect_scale | label("effect_scale") }}</dd>
+        {% set note = a.effect_scale_note if a.effect_scale_note is defined else none %}
+        {% set divided = a.original_sd is not none and a.original_sd_method in ("source_provided", "estimated_from_source_maf", "estimated_from_reference_maf", "estimated_from_beta_distribution") %}
+        {# Store builds fill in "sd" where the source gave no unit. An SD this far from 1 says the effects were in other units. #}
+        {% set doubtful = divided and a.original_effect_scale == "sd" and not 0.5 <= a.original_sd <= 2 %}
+        <dt>Original scale</dt><dd>{{ (none if doubtful else a.original_effect_scale | label("effect_scale")) or "Not recorded" }}</dd>
+        {% if note == "per SD, estimated from Z-scores" %}<dt>Rescaling</dt><dd>Effects per SD were estimated from the source's Z-scores</dd>
+        {% elif divided %}<dt>{{ "Trait SD" if a.original_sd_method == "source_provided" else "Estimated SD" }}</dt><dd>{{ a.original_sd | sig }} <span class="muted">({{ "implied by the study's standard errors" if note else a.original_sd_method | label("sd_method") }})</span></dd>
+        <dt>Rescaling</dt><dd>Effects and standard errors were divided by this SD</dd>
+        {% elif a.original_sd_method == "declared_standardised" %}<dt>Rescaling</dt><dd>None: the source gives effects in SD units</dd>
+        {% elif a.original_sd_method == "binary_trait" and a.stored_effect_scale == a.original_effect_scale %}<dt>Rescaling</dt><dd>None</dd>{% endif %}
+      </dl>
+    </section>
   </div>
 </div>
 {% endblock %}
