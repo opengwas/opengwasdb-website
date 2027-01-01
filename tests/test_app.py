@@ -238,7 +238,7 @@ def test_checks_and_corrections_show_when_the_catalogue_has_them(app, site, tmp_
     # The catalogue's original scale is the one after a conversion, which the page must not call the source's.
     converted = get(new, f"/data/analyses/{ids[3].replace(':', '/')}/")[2].decode()
     assert "<dt>Original scale</dt><dd>Difference in risk, from a linear model" in converted
-    assert "<dt>Rescaling</dt><dd>Converted to log odds ratios</dd>" in converted and "<dd>None</dd>" not in converted
+    assert "<dt>Rescaling</dt><dd>Converted to log odds ratios per allele</dd>" in converted and "<dd>None</dd>" not in converted
     page = (tmp_path / "_site" / f"data/stores/{store}/index.html").read_text()
     assert "1,106 analyses are not in this release" in page
     assert page.index("Removed after a later review: 1,102") < page.index("Implausible Z-scores: 4")

@@ -96,6 +96,7 @@ CONVERTED_FROM = {
     "linear_0_1": "Difference in risk, from a linear model of a yes or no trait",
     "neff_z_to_log_or": "Scaled Z-score",
     "per_genotype_sd_standardised": "Per SD of genotype",
+    "per_genotype_sd_lmor": "Log odds ratio, wrongly scaled by the source",
     "or_to_log_or": "Odds ratio",
 }
 
