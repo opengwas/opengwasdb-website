@@ -119,7 +119,7 @@ def test_a_page_shows_its_hit_counts_and_silhouette_when_the_catalogue_has_them(
     html = page(new, a)
     assert "<dd>7,600,000 " in html and "<dd>8,900,000 " in html and "summary statistics imputation" in html and "7 at p" in html
     assert re.search(r'<a href="/data/ld/OGL-\d+/">Panel A and B</a>', html) and "Imputed variants use the panel's" in html
-    assert "<dd>23,500 " in html and "divided by the trait SD" in html
+    assert "<dd>23,500 " in html and "divided by this SD" in html
     assert "<dt>Observed variants</dt>" not in page(new, b)
     assert re.search(r"1,200 at p.*3,400 at p.*56,000 at p", html)
     # Chromosome 1's two equal slices are one bar; chromosome 2's is in the other shade, with gaps either side.
