@@ -27,6 +27,7 @@ from urllib.parse import parse_qs, quote
 
 from .catalog import Catalog
 from .render import environment, load_data, name_stores
+from .silhouette import svg
 
 PER_PAGE = 25           # results per page; the build writes the first page with the same number
 SMALL = 2000            # a filter that keeps at most this many Analyses reads its own index
@@ -67,6 +68,7 @@ class App:
         name_stores(stores, data["stores"])
         self.stores = {s["id"]: s for s in stores}
         self.env.globals.update(catalog=self.catalog.meta(), totals=self.catalog.totals())
+        self.layout = self.catalog.silhouette_layout()
         self.template = self.env.get_template("analysis.html")
         self.not_found = (self.site / "404.html").read_bytes()
         # How many Analyses have each combination of filter values: exact totals without a query.
@@ -78,8 +80,9 @@ class App:
         a = self.catalog.analysis(f"{store_id}:{analysis_id}")
         if a is None:
             return None
+        drawing = svg(self.catalog.silhouette(a["id"]), self.layout) if self.layout else None
         return self.template.render(url=f"/data/analyses/{store_id}/{analysis_id}/", section="data",
-                                    a=a, store=self.stores[store_id])
+                                    a=a, store=self.stores[store_id], silhouette=drawing)
 
     def search(self, params: dict) -> dict:
         """One page of results. `total` counts every match."""

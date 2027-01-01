@@ -8,6 +8,7 @@ The catalogue root holds one directory per version and a `current` link:
 
 Only listed Analyses and the Store Releases that hold them are exposed.
 """
+import json
 import sqlite3
 from pathlib import Path
 
@@ -97,6 +98,15 @@ class Catalog:
     def analysis(self, id: str) -> dict | None:
         rows = self._rows("select * from listed_analyses where id = ?", id)
         return rows[0] if rows else None
+
+    def silhouette_layout(self) -> dict | None:
+        """How to draw the catalogue's silhouettes, or None for a catalogue from before it had any."""
+        rows = self._rows("select value from catalog_meta where key = 'silhouette_layout'")
+        return json.loads(rows[0]["value"]) if rows else None
+
+    def silhouette(self, id: str) -> bytes | None:
+        rows = self._rows("select bins from silhouettes where id = ?", id)
+        return rows[0]["bins"] if rows else None
 
     def analysis_ids(self):
         """Every listed Analysis as (store_id, analysis_id), one at a time."""
