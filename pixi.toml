@@ -27,6 +27,8 @@ test = "python -m pytest -q tests --ignore=tests/browser"
 # Server only: refresh data/benchmarks.json from the opengwasdb benchmark
 # reports and the Store sizes on disk.
 collect-benchmarks = "python scripts/collect_benchmarks.py"
+# Refresh data/gpmap.tsv, the studies and genes the Genotype-Phenotype Map has a page for.
+collect-gpmap = "python scripts/collect_gpmap.py"
 # Server only: rebuild the small test catalogue in tests/fixtures/catalog/.
 make-fixture = "python scripts/make_fixture_catalog.py"
 

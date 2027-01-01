@@ -23,10 +23,11 @@
       <h2>Trait</h2>
       <dl class="facts">
         <dt>Label</dt><dd>{{ name }}{% if not a.label_from_source and a.source_label and a.source_label != name %} <span class="muted">(source: {{ a.source_label }})</span>{% endif %}</dd>
-        <dt>Ontology term</dt><dd>{% if a.trait_ontology_id %}{{ a.trait_ontology_label }} <code>{{ a.trait_ontology_id }}</code>{% else %}{{ a.trait_ontology_mapping_method | label("ontology_method") or "Not mapped yet" }}{% endif %}</dd>
+        <dt>Ontology term</dt><dd>{% if a.trait_ontology_id %}{{ a.trait_ontology_label }} {% for t in terms %}{% if t.url %}<a href="{{ t.url }}"><code>{{ t.id }}</code></a>{% else %}<code>{{ t.id }}</code>{% endif %}{{ ", " if not loop.last }}{% endfor %}{% else %}{{ a.trait_ontology_mapping_method | label("ontology_method") or "Not mapped yet" }}{% endif %}</dd>
         <dt>Kind of trait</dt><dd>{{ a.trait_class | label("trait_class") }}, {{ (a.outcome_type | label("outcome_type")) | lower }}</dd>
         {% if a.tissue %}<dt>Tissue</dt><dd>{{ a.tissue | label("tissue") }}{% if a.context %}, {{ a.context }}{% endif %}</dd>{% endif %}
         {% if a.trait_chr %}<dt>Gene position</dt><dd>Chromosome {{ a.trait_chr }}{% if a.trait_bp %}, {{ a.trait_bp | nf }}{% endif %}</dd>{% endif %}
+        {% if gpmap %}<dt>Shared signals</dt><dd><a href="{{ gpmap.url }}">Genotype-Phenotype Map</a> <span class="muted">({% if gpmap.gene %}traits that share signals with this gene{% else %}traits and genes that share signals with this study{% endif %})</span></dd>{% endif %}
       </dl>
 
       <h2>Samples</h2>
@@ -49,7 +50,7 @@
         <dt>Store release</dt><dd><a href="/data/stores/{{ store.id }}/">{{ store.title }}</a> <code>{{ store.id }}</code></dd>
         <dt>Layout</dt><dd>{{ m.layout(store.layout) }}</dd>
         <dt>Source</dt><dd>{{ m.bean(store.colour) }}{{ store.source }}</dd>
-        <dt>Source's ID</dt><dd><code>{{ a.source_analysis_id or a.analysis_id }}</code></dd>
+        <dt>Source's ID</dt><dd>{% if source %}<a href="{{ source.url }}"><code>{{ a.source_analysis_id or a.analysis_id }}</code></a> <span class="muted">({{ source.name }})</span>{% else %}<code>{{ a.source_analysis_id or a.analysis_id }}</code>{% endif %}</dd>
         {% if a.consortium %}<dt>Consortium</dt><dd>{{ a.consortium }}</dd>{% endif %}
         {% if a.first_author %}<dt>First author</dt><dd>{{ a.first_author }}</dd>{% endif %}
         {% if a.year is defined and a.year_kind is defined and a.year and a.year_kind %}<dt>{{ a.year_kind | label("year_kind") }}</dt><dd>{{ a.year }}</dd>{% endif %}

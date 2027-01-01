@@ -276,6 +276,19 @@ def test_imputation_quality_is_drawn_by_allele_frequency(app, tmp_path):
     assert "Post GWAS summary imputation" not in get(new, f"/data/analyses/{few.replace(':', '/')}/")[2].decode()
 
 
+def test_an_analysis_page_links_to_other_sites(app):
+    """The fixture holds a GWAS Catalog study, or a gene, that the Genotype-Phenotype Map has too."""
+    pages = {id: get(app, f"/data/analyses/{id.replace(':', '/')}/")[2].decode()
+             for id, in ask("select id from listed_analyses where analysis_id like 'GCST%' or analysis_id like 'ENSG%'")}
+    for id, page in pages.items():
+        code = id.split(":")[1]
+        url = f"https://www.ensembl.org/id/{code}" if code.startswith("ENSG") else f"https://www.ebi.ac.uk/gwas/studies/{code}"
+        assert f'<a href="{url}"><code>{code}</code></a>' in page
+    shown = [p for p in pages.values() if 'href="https://gpmap.opengwas.io/' in p.split("<footer")[0]]
+    assert 0 < len(shown) < len(pages)
+    assert all("<dt>Shared signals</dt>" in p for p in shown)
+
+
 def test_every_explanation_an_analysis_page_links_to_is_there(site):
     anchors = set(re.findall(r'm\.meaning\("([^"]+)"', (Path(__file__).parents[1] / "templates" / "analysis.html").read_text()))
     page = (site / "data" / "analysis-pages" / "index.html").read_text()
