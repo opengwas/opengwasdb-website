@@ -24,7 +24,7 @@ We estimate the breakdown from the study's allele frequencies. It gives shares o
 - **Ragged:** each analysis keeps its own list of variants, so the lists can differ.
 - **Hybrid:** analyses share one list, as in a dense store. Variants a study has beyond that list are kept separately, and are never imputed.
 
-## Imputation quality
+## Post GWAS summary imputation
 
 Imputed variants were not in the study's results. We estimate them from nearby variants and a reference panel, a method called summary statistics imputation.
 

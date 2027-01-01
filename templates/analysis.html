@@ -105,15 +105,15 @@
   <div class="cols">
     {% if quality %}
     <section>
-      <h2>Imputation quality</h2>
+      <h2>Post GWAS summary imputation</h2>
       <figure class="chart">
         <p class="axis">Predicted r² of imputed variants</p>
         {{ quality | safe }}
         <p class="axis across">Minor allele frequency in the reference panel (%)</p>
-        <figcaption class="fine">Dot: mean. Box: middle half. Line: 5th to 95th percentile. {# opengwasdb #602: shown to hold for the European panel alone. #}{% if not panel or panel.ancestry != "EUR" %}Values may be too high for this reference panel. {% endif %}{{ m.meaning("imputation-quality", "this plot") }}</figcaption>
+        <figcaption class="fine">Dot: mean. Box: middle half. Line: 5th to 95th percentile. {# opengwasdb #602: shown to hold for the European panel alone. #}{% if not panel or panel.ancestry != "EUR" %}Values may be too high for this reference panel. {% endif %}{{ m.meaning("post-gwas-summary-imputation", "this plot") }}</figcaption>
       </figure>
       <details class="as-table"><summary>Show as a table</summary>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Imputation quality by allele frequency"><table>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Predicted r² of imputed variants by allele frequency"><table>
           <thead><tr><th scope="col">Frequency</th><th scope="col" class="num">Variants</th><th scope="col" class="num">Mean</th><th scope="col" class="num">5th</th><th scope="col" class="num">25th</th><th scope="col" class="num">Median</th><th scope="col" class="num">75th</th><th scope="col" class="num">95th</th></tr></thead>
           <tbody>{% for b in bands %}<tr><th scope="row">{{ b.name }}</th><td class="num">{{ b.n | nf }}</td>{% for v in (b.r2_mean, b.r2_p5, b.r2_p25, b.r2_p50, b.r2_p75, b.r2_p95) %}<td class="num">{{ "%.2f" | format(v) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
         </table></div>
