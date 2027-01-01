@@ -279,20 +279,26 @@ th[aria-sort] .sort::after { opacity: 1; }
 .find form { margin-top: 32px; }
 .find label { display: block; font-weight: 500; color: var(--ink); margin-bottom: 8px; }
 .try { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); }
-.home .groups { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
-.groups li { border-top: 3px solid var(--ink); padding-top: 14px; }
-.groups a { text-decoration: none; }
-.groups a strong { display: block; font-size: var(--s4); line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
-.groups a span { font-weight: 500; text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
-.groups p { margin-top: 4px; color: var(--muted); }
-.home .anc { max-width: none; }
-.holds h3 { font-size: var(--s0); margin: 40px 0 10px; }
-.home .manhattan { margin-bottom: 32px; }
+.now-head { margin-bottom: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; }
+.now-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; }
+.now .big strong { display: block; font-size: var(--s4); line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.split { display: flex; gap: 2px; height: 10px; margin: 16px 0 10px; }
+.split i.m { flex: 1; }
+.split i.o, .parts i.o { background: var(--teal); }
+.split i.m, .parts i.m { background: var(--gold); }
+.parts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.parts.rows { display: block; margin-top: 12px; }
+.parts.rows li + li { margin-top: 4px; }
+.parts i { display: inline-block; width: 10px; height: 10px; margin-right: 7px; }
+.services { margin: 0; }
+.services > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.services dt { color: var(--ink); }
+.services dd { margin: 0; white-space: nowrap; }
+.aims-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px 64px; }
+.aims h3 { font-size: var(--s1); margin: 0 0 8px; }
+.aims p + h3 { margin-top: 28px; }
 .manhattan .of { margin-bottom: 22px; font-size: var(--s1); }
 .manhattan .of a { font-weight: 500; }
-.home .ways h3 { font-size: var(--s1); margin: 0 0 8px; }
-.home .way h3 { margin-top: 10px; }
-.home .note { margin-top: 28px; }
 
 /* ===================== how it works ===================== */
 .how .hero { padding-top: 56px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "text demo" "points demo"; grid-template-rows: auto 1fr; gap: 0 56px; align-items: start; }
@@ -361,11 +367,6 @@ th[aria-sort] .sort::after { opacity: 1; }
 .size-row .lbl strong { color: var(--ink); }
 .how .size .note { margin-top: 22px; color: var(--muted); font-size: 0.94rem; max-width: 62ch; }
 
-.ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
-.way .status { font-size: 0.88rem; color: var(--muted); }
-.way h3 { font-size: var(--s1); margin: 10px 0 8px; }
-.way pre { margin: 14px 0 0; background: var(--wash); border-radius: 6px; padding: 12px 14px; font: 0.86rem/1.5 var(--mono); overflow-x: auto; color: var(--ink); }
-.way pre code { white-space: pre; font-size: 1em; }
 .home .routes { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
 .home .routes > div { border-top: 3px solid var(--ink); padding-top: 18px; }
 .home .routes h2 { font-size: var(--s1); margin-bottom: 8px; }
@@ -375,7 +376,7 @@ th[aria-sort] .sort::after { opacity: 1; }
   .how .hero { grid-template-columns: 1fr; grid-template-areas: "text" "demo" "points"; grid-template-rows: none; gap: 32px; }
   .how .points { margin-top: 0; max-width: none; }
   .how h1 { max-width: 16ch; }
-  .ways, .home .groups { grid-template-columns: 1fr; gap: 32px; }
+  .now-grid, .aims-grid { grid-template-columns: minmax(0, 1fr); }
   .cols { grid-template-columns: 1fr; gap: 40px; }
   .site-footer .wrap { grid-template-columns: 1fr 1fr; }
   /* the results table as cards; its header becomes the sort buttons, then the filters */

@@ -168,10 +168,18 @@ def fms(ms: float) -> str:
     return f"{ms / 1000:.1f}{NBSP}s"
 
 
+def fcount(n: int) -> str:
+    """A count too long to read in full: 273 billion, 5.2 million, 12,345"""
+    for size, word in ((1e9, "billion"), (1e6, "million")):
+        if n >= size:
+            return f"{n / size:,.{0 if n >= 10 * size else 1}f}{NBSP}{word}"
+    return nf(n)
+
+
 def fbytes(n: int) -> str:
     """Decimal units, as disks are sold: 2.6 GB, 139 GB, 4.1 TB"""
     gb = n / 1e9
-    if gb >= 1000:
+    if gb >= 999.5:  # would round to 1,000 GB
         return f"{gb / 1000:.1f}{NBSP}TB"
     if gb >= 10:
         return f"{round(gb):,}{NBSP}GB"

@@ -18,19 +18,40 @@
   </section>
 
   <div class="wrap">
-  <section class="section holds" id="holds">
-    <h2>{{ c.holds.title }}</h2>
-    <ul class="groups">
-      {% for g in h.groups %}
-      <li><a href="{{ g.href }}"><strong>{{ g.n | nf }}</strong> <span>{{ g.name }}</span></a><p>{{ g.what | md_inline }}</p></li>
-      {% endfor %}
-    </ul>
-    <h3>{{ c.holds.ancestry }}</h3>
-    <ul class="anc">
-      {% for a in h.ancestry %}
-      <li><a href="/data/?ancestry={{ 'none' if a.code == 'unassigned' else a.code }}">{{ a.code | ancestry }}</a><span class="track" aria-hidden="true"><span class="fill" style="width:{{ '%.1f' % (100 * a.n / h.ancestry[0].n) }}%"></span></span><span class="num">{{ a.n | nf }}</span></li>
-      {% endfor %}
-    </ul>
+  <section class="section now" id="status">
+    <div class="now-head"><h2>{{ c.status.title }}</h2><p class="muted">{{ h.updated }}</p></div>
+    <div class="now-grid">
+      {% if h.associations %}{% set n = h.associations %}
+      <div>
+        <p class="big"><strong>{{ n.total }}</strong> {{ c.status.associations }}</p>
+        <div class="split" aria-hidden="true"><i class="o" style="width:{{ '%.1f' % n.observed_pct }}%"></i><i class="m"></i></div>
+        <ul class="parts"><li><i class="o"></i>{{ n.observed }}</li><li><i class="m"></i>{{ n.imputed }}</li></ul>
+      </div>
+      {% endif %}
+      <div>
+        <p class="big"><strong>{{ h.analyses }}</strong> {{ c.status.analyses }}</p>
+        <ul class="parts rows">{% for g in h.groups %}<li><a href="{{ g.href }}">{{ g.n | nf }} {{ g.name }}</a></li>{% endfor %}</ul>
+      </div>
+      <dl class="services">
+        {% for s in c.status.services %}<div><dt>{% if s.href is defined %}<a href="{{ s.href }}">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}</dt><dd><span class="status {{ s.tone }}">{{ s.status }}</span></dd></div>{% endfor %}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section aims" id="aims">
+    <h2>{{ c.aims.title }}</h2>
+    <div class="aims-grid">
+      <div>
+        {% if h.small %}<h3>{{ c.aims.small.title }}</h3>
+        <p>{{ h.small | md_inline }}</p>{% endif %}
+        <h3>{{ c.aims.fast.title }}</h3>
+        <p>{{ h.fast | md_inline }} <a href="{{ c.aims.fast.link.href }}">{{ c.aims.fast.link.text }}</a></p>
+      </div>
+      <div>
+        <h3>{{ c.aims.harmonised.title }}</h3>
+        <dl class="facts">{% for k, v in c.aims.harmonised.rows %}<dt>{{ k }}</dt><dd>{{ v | md_inline }}</dd>{% endfor %}</dl>
+      </div>
+    </div>
   </section>
 
   {% if h.example %}{% set a = h.example.a %}
@@ -41,26 +62,8 @@
       {{ h.example.drawing | safe }}
       <figcaption class="fine">{{ h.example.caption }} <a href="{{ h.example.href }}">{{ c.example.link }}</a></figcaption>
     </figure>
-    <div class="ways">
-      {% for s in c.example.shows %}<div><h3>{{ s.title }}</h3><p>{{ s.text | md_inline }}</p></div>{% endfor %}
-    </div>
   </section>
   {% endif %}
-
-  <section class="section" id="ways">
-    <h2>{{ c.ways.title }}</h2>
-    <div class="ways">
-      {% for w in c.ways["items"] %}
-      <div class="way"><span class="status {{ w.tone }}">{{ w.status }}</span>
-        <h3>{{ w.title }}</h3>
-        <p>{{ w.text | md_inline }}</p>
-        {% if w.code is defined %}<pre><code>{{ w.code }}</code></pre>{% endif %}
-        {% if w.link is defined %}<a class="more" href="{{ w.link.href }}">{{ w.link.text }}</a>{% endif %}
-      </div>
-      {% endfor %}
-    </div>
-    <p class="note">{{ c.ways.note | md_inline }}</p>
-  </section>
 
   <section class="section routes">
     {% for r in h.routes %}

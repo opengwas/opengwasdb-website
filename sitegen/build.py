@@ -149,25 +149,38 @@ class Site:
             })
         return items
 
-    def home(self, totals: dict, meta: dict) -> dict:
+    def home(self, totals: dict, meta: dict, stores: dict) -> dict:
         copy, cat = self.data["home"], self.catalog
         numbers = {"analyses": fmt.nf(totals["analyses"]), "stores": fmt.nf(totals["stores"]),
                    "built": fmt.fdate(meta["built_at"])}
+        status, aims = copy["status"], copy["aims"]
         facets = cat.facets()
         groups = []
-        for g in copy["holds"]["groups"]:
+        for g in status["groups"]:
             at = {cat.FACETS.index(FILTERS[k]): v for k, v in g["filter"].items()}
             n = sum(row[-1] for row in facets if all(row[i] == v for i, v in at.items()))
             if n:
                 groups.append({**g, "n": n, "href": "/data/?" + urlencode(g["filter"])})
+        counts = cat.associations()
+        if counts:
+            total = counts["observed"] + counts["imputed"]
+            counts = {"total": fmt.fcount(total), "observed_pct": 100 * counts["observed"] / total,
+                      **{k: self.fill(status[k], **{k: fmt.fcount(counts[k])}) for k in ("observed", "imputed")}}
+        sizes = [s["store_bytes"] for s in stores.values()]
+        small = self.fill(aims["small"]["text"], stores=numbers["stores"], total=fmt.fbytes(sum(sizes)),
+                          smallest=fmt.fbytes(min(sizes)), largest=fmt.fbytes(max(sizes))) if sizes and all(sizes) else None
+        rec = self.bench["demo"][0]["timings"]
+        fast = self.fill(aims["fast"]["text"], phewas_n=fmt.nf(rec["phewas"]["n"]),
+                         phewas=fmt.fms(rec["phewas"]["ms"]), bulk=fmt.fms(rec["bulk"]["ms"]))
         example, a = None, cat.analysis(copy["example"]["analysis"])
         layout = cat.silhouette_layout()
         drawing = a and layout and svg(cat.silhouette(a["id"]), layout)
         if drawing and a["sample_size"] and a["n_loci_5e8"]:
             example = {"a": a, "drawing": drawing[0], "href": f"/data/analyses/{a['store_id']}/{a['analysis_id']}/",
                        "caption": self.fill(copy["example"]["caption"], sample_size=fmt.nf(a["sample_size"]), hits=fmt.nf(a["n_loci_5e8"]))}
-        return {"words": copy, "lede": self.fill(copy["lede"], **numbers), "groups": groups, "example": example,
-                "ancestry": sorted(cat.ancestry(), key=lambda r: (r["code"] == "unassigned", -r["n"])),
+        return {"words": copy, "lede": self.fill(copy["lede"], **numbers), "analyses": numbers["analyses"],
+                "updated": self.fill(status["updated"], **numbers), "groups": groups, "associations": counts,
+                "small": small, "fast": fast, "example": example,
                 "routes": copy["routes"], "updates_intro": self.fill(copy["updates"]["intro"], **numbers)}
 
     def how(self, totals: dict, stores: dict) -> dict:
@@ -343,7 +356,7 @@ class Site:
         news.sort(key=lambda n: fmt.isodate(n["date"]) + str(n["date"])[10:], reverse=True)
 
         # Home
-        self.write("/", "home.html", section="home", home=self.home(totals, meta),
+        self.write("/", "home.html", section="home", home=self.home(totals, meta, by_id),
                    updates=[n for n in news if n["kind"] == "catalogue"][:3])
 
         self.write("/how-it-works/", "how.html", section="about", how=self.how(totals, by_id))

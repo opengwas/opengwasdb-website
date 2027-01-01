@@ -3,14 +3,14 @@
 # Text in {{ double braces }} is filled in from the catalogue when the site is
 # built. Reword freely around it, but keep the braces and the name inside them.
 # Markdown works in every piece of text. Numbers only ever come from data, and
-# the statuses under `ways` must be true on the day the site goes live.
+# the statuses under `status.services` must be true on the day the site goes live.
 
-title: Find GWAS results by trait or gene
+title: GWAS results you can use together
 # Filled in: analyses
 lede: >-
-  OpenGWAS brings together {{ analyses }} genetic association analyses of
-  diseases, traits, metabolites and gene expression, and puts them in one
-  consistent form.
+  GWAS results come in different formats, genome builds and effect scales.
+  OpenGWAS puts {{ analyses }} analyses into one form, so you can search and
+  compare them without cleaning each one first.
 search:
   label: Search by trait, gene, consortium or author
   button: Search
@@ -18,57 +18,60 @@ search:
   # Searches that find something in the catalogue
   examples: [type 2 diabetes, asthma, LDL cholesterol, vitamin D, PCSK9]
 
-# What the catalogue holds. `filter` is a filter of the Data page's search; the
-# count and the link are both made from it.
-holds:
-  title: What you can search
+# What OpenGWAS holds and what is running. Every number comes from the catalogue.
+status:
+  title: What's here now
+  # Filled in: built
+  updated: Catalogue updated {{ built }}
+  # Filled in: observed, imputed
+  associations: associations
+  observed: "{{ observed }} observed"
+  imputed: "{{ imputed }} imputed"
+  analyses: analyses
+  # `filter` is a filter of the Data page's search; the count and the link are both made from it
   groups:
-    - name: Diseases and traits
-      what: From UK Biobank, FinnGen, the Million Veteran Program and studies in the GWAS Catalog
+    - name: diseases and traits
       filter: {trait: phenotype}
-    - name: Gene expression
-      what: One analysis for each gene, in whole blood
+    - name: gene expression
       filter: {trait: molecular, tissue: whole_blood}
-    - name: Metabolites
-      what: Levels and ratios, in plasma
+    - name: metabolites
       filter: {trait: molecular, tissue: plasma}
-  ancestry: Analyses by ancestry
+  services:
+    - {name: Search on this site, status: Running, tone: now}
+    # "Running" once downloads.live is true in data/site.yaml
+    - {name: Downloads, status: Coming soon, tone: soon}
+    - {name: API, status: Coming soon, tone: soon}
+    - {name: R and Python packages, status: In progress, tone: progress, href: /tools/}
+
+# What the work is for
+aims:
+  title: What we've tried to do
+  small:
+    title: Small enough to use locally
+    # Filled in: stores, total, smallest, largest
+    text: All {{ stores }} stores together take {{ total }}. They range from {{ smallest }} to {{ largest }}, and you will be able to download only the ones you need.
+  fast:
+    title: Fast
+    # Filled in: phewas_n, phewas, bulk
+    text: In our benchmark on one server, looking up one variant in {{ phewas_n }} analyses took {{ phewas }}. Reading one whole analysis took {{ bulk }}.
+    link: {text: How it works, href: /how-it-works/}
+  harmonised:
+    title: Harmonised
+    rows:
+      - [Variants, "Alleles aligned to one reference, so effects can be compared"]
+      - [Genome build, "GRCh38 throughout"]
+      - [Effect scale, "Standard deviations for continuous traits, log odds or hazard ratios for disease"]
+      - [Imputation, "Missing variants imputed in most genome-wide stores, and marked as imputed"]
+      - [Ancestry, "Estimated from allele frequencies where the study gives them"]
+      - [Checks, "Allele frequencies, effects and p-values checked where possible"]
+      - [Corrections, "Faults we found and fixed, listed on the analysis's page"]
 
 example:
-  title: What you get for each analysis
+  title: An example
   analysis: "OGS-00011:GCST006867"   # left out when the catalogue doesn't have it
   # Filled in: sample_size, hits
   caption: "{{ sample_size }} people, with {{ hits }} clumped hits at p ≤ 5×10⁻⁸ (orange dots)."
-  link: Open this analysis
-  shows:
-    - title: Where it came from
-      text: The study, its publication and its licence, with links to the source and to colocalisation results where there are any.
-    - title: What we did to it
-      text: One genome build, aligned alleles and a stated effect scale. Corrections are listed, and imputed values are always marked.
-    - title: What we checked
-      text: Whether the allele frequencies and the effects look right, or why we couldn't check them.
-
-ways:
-  title: Ways to use the data
-  items:
-    # "Available now" once downloads.live is true in data/site.yaml
-    - status: Coming soon
-      tone: soon
-      title: On your own machine
-      text: Download a store once and query it as often as you like, on a laptop or a cluster.
-      code: |-
-        ogquery phewas rs7412 \
-          -s OGS-00009.opengwasdb
-    - status: Coming soon
-      tone: soon
-      title: Through the platform
-      text: Send queries to hosted stores at platform.opengwas.io, without downloading anything.
-    - status: In progress
-      tone: progress
-      title: From your analysis tools
-      text: TwoSampleMR, gwasglue2 and the Genotype-Phenotype Map are moving to the new stores, with new R and Python packages.
-      link: {text: See the tools, href: /tools/}
-  note: "Fast enough to query thousands of analyses at once, and small enough to keep on your own disk. [How it works](/how-it-works/)"
+  link: See its checks, corrections and sources
 
 routes:
   - title: Using the current OpenGWAS?

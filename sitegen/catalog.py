@@ -85,6 +85,15 @@ class Catalog:
                from listed_analyses a join stores s using (store_id)""")[0]
         return {k: r[k] or 0 for k in r}
 
+    def associations(self) -> dict | None:
+        """How many associations were observed and how many imputed, or None unless every analysis has its count."""
+        if not any(c["name"] == "n_observed" for c in self._rows("pragma table_info(analyses)")):
+            return None
+        r = self._rows("""select sum(n_observed) as observed, coalesce(sum(completion_n_imputed_total), 0) as imputed,
+                                 sum(n_observed is null or (completion_n_imputed_total is null and completion_state = 'reference_completed')) as unknown
+                          from listed_analyses a join stores using (store_id)""")[0]
+        return None if r["unknown"] or not r["observed"] else {"observed": r["observed"], "imputed": r["imputed"]}
+
     def ancestry(self, store_id: str | None = None) -> list[dict]:
         where, args = ("where store_id = ?", (store_id,)) if store_id else ("", ())
         return self._rows(
