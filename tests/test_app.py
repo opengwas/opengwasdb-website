@@ -270,6 +270,7 @@ def test_imputation_quality_is_drawn_by_allele_frequency(app, tmp_path):
     assert [t.text for t in svg.iter("text") if t.get("class") == "edge"] == ["0.2", "0.5", "1", "2", "5", "10"]
     at = [float(c.get("cx")[:-1]) for c in svg.iter("circle")]
     assert at[1] - at[0] == pytest.approx(3 * (at[2] - at[1]), abs=0.02)
+    assert "Values may be too high for this reference panel" in page  # no panel recorded
     assert page.count('<th scope="row">') == 3 and "<td class=\"num\">1,234</td>" in page
     assert "Imputation quality" not in get(new, f"/data/analyses/{few.replace(':', '/')}/")[2].decode()
 

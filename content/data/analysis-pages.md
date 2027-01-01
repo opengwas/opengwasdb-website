@@ -36,7 +36,13 @@ Each imputed variant has a predicted r², called `r2_pred`, from 0 to 1. It says
 
 Rare variants are usually predicted less well. The plot leaves out frequencies with fewer than 100 imputed variants.
 
-`r2_pred` is a prediction from the panel. We have not tested it for each analysis against values that were measured, and it can be wrong where the study's population differs from the panel's. Be careful with a strong association at a variant with a low value. You can filter on it, as you would on an imputation INFO score.
+`r2_pred` is a prediction from the panel, and it can be wrong:
+
+- In tests against values that studies had measured, it was close for our European reference panel. For the small East Asian and African panels we used at first, it was too high, most of all between 0.5 and 0.8.
+- We now use different panels for ancestries other than European, but have not shown that it is accurate for them. Pages that use them say that values may be too high.
+- It can also be wrong where the study's population differs from the panel's.
+
+Be careful with a strong association at a variant with a low value. You can filter on it, as you would on an imputation INFO score.
 
 ## Checks
 

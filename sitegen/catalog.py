@@ -134,9 +134,10 @@ class Catalog:
         `name` is the panel's sources without the ids and citations in brackets."""
         if not any(c["name"] == "completion_panel" for c in self._rows("pragma table_info(stores)")):
             return {}
-        rows = self._rows("""select s.store_id, l.ld_id, l.source_panel from stores s
+        rows = self._rows("""select s.store_id, l.ld_id, l.source_panel, l.ancestry from stores s
                              join ld_resources l on l.ld_id = s.completion_panel where l.source_panel is not null""")
-        return {r["store_id"]: {"id": r["ld_id"], "name": re.sub(r" \([^)]*\)", "", r["source_panel"])} for r in rows}
+        return {r["store_id"]: {"id": r["ld_id"], "name": re.sub(r" \([^)]*\)", "", r["source_panel"]),
+                                "ancestry": r["ancestry"]} for r in rows}
 
     def analysis_ids(self):
         """Every listed Analysis as (store_id, analysis_id), one at a time."""

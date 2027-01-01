@@ -110,7 +110,7 @@
         <p class="axis">Predicted r² of imputed variants</p>
         {{ quality | safe }}
         <p class="axis across">Minor allele frequency in the reference panel (%)</p>
-        <figcaption class="fine">Dot: mean. Box: middle half. Line: 5th to 95th percentile. {{ m.meaning("imputation-quality", "this plot") }}</figcaption>
+        <figcaption class="fine">Dot: mean. Box: middle half. Line: 5th to 95th percentile. {# opengwasdb #602: shown to hold for the European panel alone. #}{% if not panel or panel.ancestry != "EUR" %}Values may be too high for this reference panel. {% endif %}{{ m.meaning("imputation-quality", "this plot") }}</figcaption>
       </figure>
       <details class="as-table"><summary>Show as a table</summary>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Imputation quality by allele frequency"><table>
