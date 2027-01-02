@@ -30,7 +30,7 @@
       {% endif %}
       <div>
         <p class="big"><strong>{{ h.analyses }}</strong> {{ c.status.analyses }}</p>
-        <ul class="parts rows">{% for g in h.groups %}<li><a href="{{ g.href }}">{{ g.n | nf }} {{ g.name }}</a></li>{% endfor %}</ul>
+        <ul class="parts rows">{% for g in h.groups %}<li>{% if g.href %}<a href="{{ g.href }}">{{ g.n | nf }} {{ g.name }}</a>{% else %}{{ g.n | nf }} {{ g.name }}{% endif %}</li>{% endfor %}</ul>
       </div>
       <dl class="services">
         {% for s in c.status.services %}<div><dt>{% if s.href is defined %}<a href="{{ s.href }}">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}</dt><dd><span class="status {{ s.tone }}">{{ s.status }}</span></dd></div>{% endfor %}

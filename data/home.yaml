@@ -53,7 +53,7 @@ example:
   title: "Example:"
   analysis: "OGS-00011:GCST90012104"   # one with X chromosome data; left out when the catalogue doesn't have it
   # Filled in: sample_size, hits
-  caption: "Chromosomes 1 to X, from left to right. Sample size {{ sample_size }}, with {{ hits }} clumped hits at p ≤ 5×10⁻⁸ (orange dots)."
+  caption: "Chromosomes 1 to X, from left to right. Sample size {{ sample_size }}, with {{ hits }} clumped hits at p ≤ 5×10⁻⁸. Orange dots mark where they are."
   link: Full record
 
 overview:

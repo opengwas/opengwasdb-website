@@ -192,11 +192,13 @@ td .bean { vertical-align: -2px; }
 .search form { display: grid; gap: 18px; }
 .search .q > span:first-child, .filter-row .fl { display: block; font-size: 0.9rem; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
 .qbox { display: flex; max-width: 760px; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; background: var(--paper); }
-.qbox:focus-within { outline: 3px solid var(--teal); outline-offset: 3px; }
+.qbox:has(input:focus) { outline: 3px solid var(--teal); outline-offset: 3px; }
 .qbox input { flex: 1; min-width: 0; border: 0; font: inherit; font-size: var(--s1); padding: 12px 16px; background: transparent; color: var(--ink); }
 .qbox input:focus { outline: none; }
 .qbox button { border: 0; background: var(--ink); color: #fff; font: inherit; font-weight: 700; padding: 0 24px; cursor: pointer; }
 .qbox button:hover { background: var(--teal); }
+/* inside the button, as the box clips anything outside it */
+.qbox button:focus-visible { outline-color: #fff; outline-offset: -6px; }
 .search [disabled] { cursor: not-allowed; }
 .results-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 20px; margin: 28px 0 10px; }
 .results-head .count { font-size: var(--s1); color: var(--ink); font-variant-numeric: tabular-nums; }

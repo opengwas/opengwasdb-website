@@ -63,7 +63,7 @@ def test_home_page_numbers_come_from_the_catalogue(site):
     assert f"The catalogue contains {n:,} GWASs" in html
     # the kinds of trait listed under the total add up to it
     kinds = re.search(r'<ul class="parts rows">(.*?)</ul>', html, re.S)[1]
-    assert sum(int(k.replace(",", "")) for k in re.findall(r'">([\d,]+) ', kinds)) == n
+    assert sum(int(k.replace(",", "")) for k in re.findall(r'>([\d,]+) ', kinds)) == n
 
 
 def test_home_page_associations_add_up_or_are_left_out(site, tmp_path):
@@ -77,6 +77,21 @@ def test_home_page_associations_add_up_or_are_left_out(site, tmp_path):
     assert ('class="split"' in html) == bool(counts)
 
 
+def test_home_page_shows_the_associations(tmp_path, monkeypatch):
+    monkeypatch.setattr(Catalog, "associations", lambda self: {"observed": 273_178_457_776, "imputed": 50_203_492_279})
+    build(FIXTURE, tmp_path / "_site")
+    html = (tmp_path / "_site/index.html").read_text().replace(fmt.NBSP, " ")
+    assert "<strong>323 billion</strong> associations" in html
+    assert "273 billion observed" in html and "50 billion imputed" in html
+    assert 'class="o" style="width:84.5%"' in html
+
+
+def test_only_the_page_itself_is_marked_as_current(site):
+    out, _ = site
+    assert '<a href="/about/" aria-current="page">' in (out / "about/index.html").read_text()
+    assert '<a href="/about/" aria-current="true">' in (out / "how-it-works/index.html").read_text()
+
+
 def test_associations_need_a_count_for_every_analysis():
     def at(rows, columns="n_observed, completion_n_imputed_total"):
         cat = Catalog.__new__(Catalog)
@@ -84,11 +99,12 @@ def test_associations_need_a_count_for_every_analysis():
         cat.db.row_factory = sqlite3.Row
         cat.db.executescript(f"create table stores (store_id, completion_state); create table analyses (store_id, {columns});"
                              "create view listed_analyses as select * from analyses;"
-                             "insert into stores values ('A', 'reference_completed'), ('B', 'observed_only')")
+                             "insert into stores values ('A', 'reference_completed'), ('B', 'observed_only'), ('C', null)")
         cat.db.executemany(f"insert into analyses values ({', '.join('?' * len(rows[0]))})", rows)
         return cat.associations()
     assert at([("A", 5, 2), ("B", 3, None)]) == {"observed": 8, "imputed": 2}
     assert at([("A", 5, 2), ("B", None, None)]) is None   # not counted yet
+    assert at([("C", 5, None)]) is None                   # a store whose state isn't recorded
     assert at([("A", 5, None)]) is None                   # imputed, but not how many
     assert at([("A", 2)], "completion_n_imputed_total") is None   # an older catalogue
 

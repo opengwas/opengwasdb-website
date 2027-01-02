@@ -163,7 +163,7 @@ class Site:
                 groups.append({**g, "n": n, "href": "/data/?" + urlencode(g["filter"])})
         rest = totals["analyses"] - sum(g["n"] for g in groups)
         if rest:
-            groups.append({"name": status["other"], "n": rest, "href": "/data/"})
+            groups.append({"name": status["other"], "n": rest, "href": None})
         counts = cat.associations()
         if counts:
             total = counts["observed"] + counts["imputed"]
@@ -178,7 +178,7 @@ class Site:
         example, a = None, cat.analysis(copy["example"]["analysis"])
         layout = cat.silhouette_layout()
         drawing = a and layout and svg(cat.silhouette(a["id"]), layout)
-        if drawing and a["sample_size"] and a["n_loci_5e8"]:
+        if drawing and drawing[1] == "dots" and a["sample_size"] and a["n_loci_5e8"]:
             example = {"a": a, "drawing": drawing[0], "href": f"/data/analyses/{a['store_id']}/{a['analysis_id']}/",
                        "caption": self.fill(copy["example"]["caption"], sample_size=fmt.nf(a["sample_size"]), hits=fmt.nf(a["n_loci_5e8"]))}
         return {"words": copy, "analyses": numbers["analyses"],
