@@ -209,6 +209,8 @@ _Partly replaced by decision 18._
 
 ### 11. Home page: variant D, "the architecture"
 
+_The layout was replaced on 2 January 2027 by decision 19. The rules for numbers still apply._
+
 - **Approved.** Variant D of the prototype, which is kept unmerged on the
   branch `prototype/home-variants` (folder `prototype/home/`).
 - **Why:** the home page should sell what the new architecture makes possible,
@@ -248,7 +250,7 @@ _Partly replaced by decision 18._
   into plain HTML. It builds about 35,000 pages in about 20 seconds.
 - **Words live in Markdown and YAML**, so news posts and text changes need no
   code and can be made in GitHub's web editor. That includes every word on
-  the home page (`data/home.yaml`).
+  the home page (`data/home.yaml`) and the "How it works" page (`data/how.yaml`).
 - **Publishing:**
   - Every pull request runs a GitHub check, on GitHub's own machines. It runs
     the tests, builds the site from a small copy of the catalogue, and checks
@@ -421,7 +423,7 @@ _Partly replaced by decision 18._
   of the Stores that replace the 0.3.0 set. The one under `stores/` has not
   been updated since 2 December 2026.
 - *Means for this site:*
-  - The home page's timings and sizes were measured on builds from before
+  - The timings on the home page, and the timings and sizes on "How it works", were measured on builds from before
     format 0.3.0, so the page calls them earlier builds until they are
     measured again.
   - `scripts/collect_benchmarks.py` still reads the 0.3.0 Stores. Point it at
@@ -474,6 +476,23 @@ _Partly replaced by decision 18._
     to 8 MB in all.
 - **Still grows with the catalogue:** each release holds a copy of every catalogue
   version's files, about 1.2 GB per version at a million Analyses.
+
+### 19. The home page starts with search, purpose and current status
+
+- **Approved** on 2 January 2027, in place of decision 11's layout. Most visitors
+  arrive with a trait or gene in mind, and the stores' design was too technical a
+  place to start.
+- **The page holds** search, what OpenGWAS is for, current status, one example, an
+  infrastructure overview, the current service's retirement, commercial use and
+  updates.
+- **Style:** formal and matter of fact, in the passive where that is natural. It
+  should not read like a sales pitch. Variant A's commercial-use wording was
+  restyled to match, with the same meaning.
+- **"GWASs", not "analyses":** "analysis" is our own term and may not be understood.
+  Addresses, IDs and the catalogue's columns keep it.
+- **The query demo, imputation and sizes** moved to `/how-it-works/`.
+- **Counts of associations** are shown only when the catalogue has one for every
+  listed analysis, so a partial total is never published.
 
 ## Still open
 

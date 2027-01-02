@@ -170,13 +170,13 @@ def fms(ms: float) -> str:
 
 def fsec(ms: float) -> str:
     """A rough time, to read at a glance: 45 ms, 0.5 s, 8.2 s"""
-    return f"{ms:.0f}{NBSP}ms" if ms < 100 else f"{ms / 1000:.1f}{NBSP}s"
+    return f"{ms:.0f}{NBSP}ms" if ms < 99.5 else f"{ms / 1000:.1f}{NBSP}s"
 
 
 def fcount(n: int) -> str:
     """A count too long to read in full: 273 billion, 5.2 million, 12,345"""
     for size, word in ((1e9, "billion"), (1e6, "million")):
-        if n >= size:
+        if n >= 0.9995 * size:  # would round to 1,000 of the next word down
             return f"{n / size:,.{0 if n >= 10 * size else 1}f}{NBSP}{word}"
     return nf(n)
 

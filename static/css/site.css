@@ -258,7 +258,7 @@ th[aria-sort] .sort::after { opacity: 1; }
 /* ---- tools ---- */
 .tools { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px; }
 .tools li { border-top: 3px solid var(--ink); padding-top: 16px; }
-.tools h2 { font-size: var(--s1); }
+.tools h2, .tools h3 { font-size: var(--s1); }
 .tools .lang { color: var(--muted); font-size: 0.94rem; margin: 2px 0 8px; }
 .compat { margin: 14px 0 0; display: grid; gap: 4px; font-size: 0.94rem; }
 .compat div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--rule); padding-top: 4px; }

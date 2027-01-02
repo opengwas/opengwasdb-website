@@ -25,6 +25,7 @@ throwaway prototype, kept unmerged on the branch `prototype/home-variants`
 /data/analyses/OGS-00009/ukb-b-10001/   One Analysis (pre-rendered for search engines and citation)
 /data/ld/                           LD resources, grouped: LD Stores, Genotype Stores, LD panels
 /data/ld/OGL-00001/                 One LD resource: provenance, link to its record, how to use it
+/how-it-works/                      Query demo, imputation and sizes
 /tools/                             Tools that work with OpenGWAS data
 /news/                              Data updates (generated) and written posts
 /news/<yyyy-mm-dd>-<slug>/          One post
@@ -77,39 +78,31 @@ Content comes from three kinds of source:
 
 ### Home `/`
 
-Approved: prototype variant D, "the architecture" (decision 11, 2026-11-02).
-The page leads with what the new stores make possible.
+Decision 19. The page says what OpenGWAS is for, lets a visitor search, and gives
+the facts in a formal, neutral style.
 
-1. **The hero:** the headline "An engine for GWAS summary data", one sentence
-   saying OpenGWAS harmonises, *imputes* and stores, and four value points:
-   - imputed, with every imputed value flagged;
-   - about a tenth of the size of the source files;
-   - milliseconds for a PheWAS, seconds for a whole region;
-   - usable from a laptop, a cluster or your analysis tools.
-2. **Query demo:** the store drawn as a variants × analyses table.
-   - The six query shapes are PheWAS, top hits, HapMap3 extraction, region,
-     random lookup and whole analysis.
-   - It cycles through the shapes on its own. Each slice fills in the order
-     the query reads it. A Pause control is provided, and hovering pauses it.
-   - Choosing a query stops the tour. With reduced motion set, it doesn't
-     start.
-   - It shows timings **only from benchmarks measured on the published,
-     imputed release.**
-3. **Imputed, and marked as imputed:**
-   - what completion does, and that imputed values are flagged and can be
-     excluded;
-   - the live count of imputed versus genome-wide Analyses, from the
-     catalogue;
-   - a one-analysis before-and-after graphic.
-4. **Size:** source files versus the published imputed store, per genome-wide
-   Store, stated honestly. Sparse QTL data does not shrink.
-5. **Ways to use it**, each with its true status: local (CLI or Python), the
-   platform (on hold), and analysis tools (in progress).
-6. **Browse the catalogue** and **Commercial use**, using the variant A
-   wording.
-7. **Data updates:** the last three, plus one line of current catalogue
-   counts, from the catalogue.
-8. **Transition notice** during the grace period.
+1. **Search:** the heading, two sentences on purpose, and a search box that opens
+   the Data page's search, with a few example searches.
+2. **Current status:** associations (observed and imputed), GWASs by kind of
+   trait, and what is running. Counts come from the catalogue. The statuses are
+   typed in `data/home.yaml` and must be kept true.
+3. **An example:** one GWAS's association plot.
+4. **Infrastructure overview:** stores are modular, small and fast, with
+   illustrative benchmarks, and a table of what harmonisation covers.
+5. **Retirement of the current service** and **Commercial use.**
+6. **Data updates:** the last three, plus one line of current catalogue counts.
+7. **Transition notice** during the grace period.
+
+### How it works `/how-it-works/`
+
+The query demo, imputation and size sections that were on the home page
+(decision 11). Linked from the home page, Tools and About.
+
+- The demo draws a store as a variants × GWASs table and steps through six query
+  shapes. It pauses on hover, has a Pause control, and does not start under
+  reduced motion.
+- Timings and sizes come only from `data/benchmarks.json`, and the page says which
+  build they were measured on.
 
 The catalogue-composition view (prototype variant C: a bar of Stores by source,
 a Store table, an ancestry breakdown, the change log) moves to the top of

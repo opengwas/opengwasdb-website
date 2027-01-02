@@ -400,9 +400,11 @@ class Site:
             t = dict(t)
             for k in ("new", "legacy"):
                 v = {True: "yes", False: "no"}.get(t[k], t[k])
-                if v not in ("yes", "in progress", "no", "unknown"):
+                if v not in ("yes", "in progress", "planned", "no", "unknown"):
                     raise ValueError(f"data/tools.yaml: {t['name']}: {k} is {v!r}")
                 t[k] = v
+            if t["new"] == "no" and t["legacy"] != "yes":
+                raise ValueError(f"data/tools.yaml: {t['name']} is listed as a legacy tool, so `legacy` must be yes")
             tools.append(t)
         self.write("/tools/", "tools.html", section="tools", tools=tools)
 
