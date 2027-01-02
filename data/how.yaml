@@ -7,7 +7,7 @@
 
 title: How it works
 lede: >-
-  OpenGWAS harmonises published GWAS, imputes them to a shared set of
+  OpenGWAS harmonises published GWASs, imputes them to a shared set of
   variants, and stores thousands of GWASs as one compact table. Reading
   across variants, regions or GWASs takes milliseconds to seconds.
 points:

@@ -31,9 +31,9 @@ status:
   groups:
     - name: diseases and traits
       filter: {trait: phenotype}
-    - name: gene expression traits, whole blood
+    - name: gene expression traits in whole blood (cis only)
       filter: {trait: molecular, tissue: whole_blood}
-    - name: gene expression traits, liver
+    - name: gene expression traits in liver (cis only)
       filter: {trait: molecular, tissue: liver}
     - name: metabolites
       filter: {trait: molecular, tissue: plasma}
