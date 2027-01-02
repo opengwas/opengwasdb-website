@@ -319,7 +319,7 @@ def test_gaps_in_coverage_are_named_on_the_page(app, tmp_path):
     assert "Genome coverage" not in unmeasured
     for html in (nowhere, little):
         assert "Could not be checked" in said(html) and "too few observed variants to tell in most" in said(html) and "Passed" not in said(html)
-    assert "Passed" in said(most) and "In 68% of the genome." in said(most) and "In 100%" not in said(none)
+    assert "Passed" in said(most) and "In 68% of the regions we look at." in said(most) and "In 100%" not in said(none)
 
 
 def test_an_analysis_page_links_to_other_sites(app):

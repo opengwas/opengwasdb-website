@@ -137,7 +137,7 @@
         <details><summary>Show the regions</summary><p class="dd-note">{{ coverage.gaps | regions }}</p></details>
         {%- elif coverage.gaps %}Almost no observed variants in {{ coverage.gaps | regions }}. {{ no_evidence }}
         {%- elif not coverage.uneven and coverage.checked < 0.5 %}{{ m.unchecked() }}<p class="dd-note">The study has too few observed variants to tell in most regions.</p>
-        {%- elif not coverage.uneven %}{{ m.passed() }}{% if coverage.checked < 0.95 %}<p class="dd-note">In {{ "%.0f" | format(100 * coverage.checked) }}% of the genome. The study has too few observed variants to tell elsewhere.</p>{% endif %}{% endif %}
+        {%- elif not coverage.uneven %}{{ m.passed() }}{% if coverage.checked < 0.95 %}<p class="dd-note">In {{ "%.0f" | format(100 * coverage.checked) }}% of the regions we look at. The study has too few observed variants to tell elsewhere.</p>{% endif %}{% endif %}
         {%- if coverage.uneven %}<p{% if coverage.gaps %} class="dd-note"{% endif %}>Observed variants are concentrated in some regions, as on arrays made for chosen regions, and are sparse elsewhere.</p>{% endif %}</dd>
         {% endif %}
       </dl>
