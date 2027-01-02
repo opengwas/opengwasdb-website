@@ -102,6 +102,7 @@
   </div>
 
   {% set checked = a.eaf_orientation is defined %}
+  {% set no_evidence = "Finding no association there is not evidence that there is none." ~ (" Imputed values there are less certain, and the imputation agreement score cannot test them." if a.completion_n_imputed_total is defined and a.completion_n_imputed_total else "") %}
   {% if quality or checked %}
   <div class="cols">
     {% if quality %}
@@ -129,6 +130,15 @@
         <dt>Effects and p-values</dt><dd>{% if a.effect_consistency == "passed" %}{{ m.passed() }}
         {%- elif a.effect_consistency == "skipped" %}{{ m.unchecked() }}{% if a.effect_consistency_reason %}<p class="dd-note">{{ a.effect_consistency_reason | label("no_effect_check") }}</p>{% endif %}
         {%- else %}Not recorded{% endif %}</dd>
+        {% if coverage %}
+        <dt>Genome coverage</dt><dd>
+        {%- if coverage.gaps and coverage.gaps | mhc_only %}No or almost no observed variants around the MHC ({{ coverage.gaps | regions }}), a region often left out on purpose.
+        {%- elif coverage.gaps | length > 6 %}Almost no observed variants in {{ coverage.gaps | length }} regions, {{ "%.0f" | format(100 * coverage.blocks_in_gaps / coverage.blocks_checked) }}% of the genome we checked. {{ no_evidence }}
+        <details><summary>Show the regions</summary><p class="dd-note">{{ coverage.gaps | regions }}</p></details>
+        {%- elif coverage.gaps %}Almost no observed variants in {{ coverage.gaps | regions }}. {{ no_evidence }}
+        {%- elif not coverage.uneven %}{{ m.passed() }}{% endif %}
+        {%- if coverage.uneven %}<p{% if coverage.gaps %} class="dd-note"{% endif %}>Observed variants are concentrated in some regions, as on arrays made for chosen regions, and are sparse elsewhere.</p>{% endif %}</dd>
+        {% endif %}
       </dl>
       <p class="fine">{{ m.meaning("checks", "these checks") }}</p>
     {% if not quality %}

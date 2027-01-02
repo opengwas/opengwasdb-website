@@ -56,6 +56,8 @@ A check that could not be made says so. Passing a check does not show that an an
 
 **Effects and p-values** takes a sample of variants and works out p-values from the effects and standard errors. A pass means they are typically close to the study's own p-values. It cannot show a wrong direction, or a wrong scale that the effects and standard errors share.
 
+**Genome coverage** looks for gaps: regions of 3 Mb or more where the study has under 5% of the variants we would expect. Imputation can fill a gap, but it has little nearby to work from, so filter on `r2_pred` there. A study can have gaps because its authors left regions out, or because part of its file is missing. A pass means we found none. We don't check chromosome X, regions around centromeres, or studies that hold only chosen regions.
+
 ## Corrections and conversions
 
 These are the faults we found and corrected, in the study's own file or in an earlier release of ours. "None recorded" means that our records hold no correction. It does not mean there is no fault.

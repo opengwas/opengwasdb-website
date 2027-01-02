@@ -90,7 +90,8 @@ class App:
                                     a=a, store=self.stores[store_id], silhouette=drawing, marks=marks,
                                     bands=bands, quality=imputation.svg(bands, self.maf_bands),
                                     panel=self.panels.get(store_id), terms=links.terms(a["trait_ontology_id"]),
-                                    source=links.source(a), gpmap=self.gpmap.link(a))
+                                    source=links.source(a), gpmap=self.gpmap.link(a),
+                                    coverage=self.catalog.coverage(a["id"]))
 
     def search(self, params: dict) -> dict:
         """One page of results. `total` counts every match."""
