@@ -5,13 +5,13 @@
 # (decision 11). Use one of:
 #   yes          works today
 #   in progress  being moved over
-#   no           does not, and no plans to
+#   no           does not, and no plans to; `new: no` lists it under "Legacy tools"
 #   unknown      not confirmed yet (shown as "To be confirmed")
 
-- name: opengwasdb
-  href: https://github.com/opengwas/opengwasdb
+- name: ogquery
+  href: https://github.com/opengwas/ogquery
   language: Python, command line
-  what: Read and query Store Releases on your own machine or cluster.
+  what: Query Store Releases on your own machine or cluster.
   new: yes
   legacy: no
 

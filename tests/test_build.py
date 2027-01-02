@@ -46,6 +46,15 @@ def test_main_pages_exist(site):
         assert (out / path).is_file(), path
 
 
+def test_tools_page_keeps_legacy_tools_apart(site):
+    out, _ = site
+    new, legacy = (out / "tools/index.html").read_text().split('id="legacy"')
+    for tools, here, elsewhere in ((new, ("ogquery", "opengwasr", "opengwaspy", "TwoSampleMR"), ("ieugwasr", "ieugwaspy")),
+                                   (legacy, ("ieugwasr", "ieugwaspy"), ("ogquery", "TwoSampleMR"))):
+        assert all(f">{t}</a></h3>" in tools for t in here)
+        assert not any(f">{t}</a></h3>" in tools for t in elsewhere)
+
+
 def test_home_page_numbers_come_from_the_catalogue(site):
     out, _ = site
     (n,) = listed("select count(*) from listed_analyses")[0]

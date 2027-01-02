@@ -15,6 +15,7 @@ sources:
   Million Veteran Program: plum
   FinnGen: sage
   eQTLGen: terracotta
+  Broadaway et al.: terracotta   # also gene expression
 
 stores:
   # The Chen et al. 2023 plasma metabolome atlas (PMID 36635386), one Store per
@@ -80,3 +81,11 @@ stores:
     title: eQTLGen 2019 cis-eQTL, whole blood
     short: eQTLGen cis-eQTL
     source: eQTLGen
+  OGS-00035:
+    title: Broadaway et al. 2024 cis-eQTL, liver
+    short: Broadaway 2024 liver cis-eQTL
+    source: Broadaway et al.
+  OGS-00036:
+    title: Qin et al. 2022 gut microbiome
+    short: Qin 2022 gut microbiome
+    source: GWAS Catalog

@@ -94,7 +94,7 @@ main:focus { outline: none; }
 /* source marker: half of a logo "bean" */
 .bean { display: inline-block; width: 9px; height: 15px; border-radius: 8px 2px 2px 8px; vertical-align: -2px; margin-right: 8px; flex: none; }
 .section { margin-top: 72px; }
-.section > h2 { font-size: var(--s2); margin-bottom: 20px; }
+.section > h2, #new > h2 { font-size: var(--s2); margin-bottom: 20px; }
 .intro { color: var(--muted); margin: -8px 0 14px; max-width: var(--measure); }
 .more { display: inline-block; margin-top: 16px; font-weight: 500; }
 .page-head { padding-top: 48px; margin-bottom: 32px; }
@@ -258,7 +258,7 @@ th[aria-sort] .sort::after { opacity: 1; }
 /* ---- tools ---- */
 .tools { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px; }
 .tools li { border-top: 3px solid var(--ink); padding-top: 16px; }
-.tools h2 { font-size: var(--s1); }
+.tools h3 { font-size: var(--s1); }
 .tools .lang { color: var(--muted); font-size: 0.94rem; margin: 2px 0 8px; }
 .compat { margin: 14px 0 0; display: grid; gap: 4px; font-size: 0.94rem; }
 .compat div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--rule); padding-top: 4px; }
