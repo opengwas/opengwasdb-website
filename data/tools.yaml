@@ -55,7 +55,7 @@
 - name: gwasvcf
   href: https://mrcieu.github.io/gwasvcf/
   language: R
-  what: Read, query and write GWAS-VCF files from R. Replaced by opengwasr.
+  what: Read, query and write GWAS-VCF files from R. Replaced by opengwasr, which reads the new stores and not VCF files.
   new: no
   legacy: files
 

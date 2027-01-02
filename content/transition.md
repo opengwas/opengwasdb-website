@@ -44,6 +44,7 @@ Your OpenGWAS account stays the same. For now, you still sign in and create your
 - **TwoSampleMR:** a new release will use the new system by default.
 - **ieugwasr:** the [migration guide](https://blog.opengwas.io/opengwasr/articles/migrating-from-ieugwasr.html) lists each function and its replacement in opengwasr.
 - **gwasvcf:** opengwasr replaces it too, and reads downloaded stores instead of GWAS-VCF files.
+- **pygwasvcf:** [ogquery](https://github.com/opengwas/ogquery) reads downloaded stores from Python. It does not read GWAS-VCF files.
 - **ieugwaspy:** opengwaspy will have a layer that works like ieugwaspy.
 
 ## Archived legacy data
