@@ -27,7 +27,7 @@
   </ul>
   <section class="section" id="legacy">
     <h2>Legacy tools</h2>
-    <p class="intro">These use the current OpenGWAS API only, and will stop returning data when it is switched off on 31 March 2027. <a href="/transition/">How to move</a></p>
+    <p class="intro">These do not read the new store releases. {{ tools | selectattr("new", "equalto", "no") | selectattr("legacy", "equalto", "yes") | map(attribute="name") | join(" and ") }} use the current OpenGWAS API, and will stop returning data when it is switched off on 31 March 2027. {{ tools | selectattr("legacy", "equalto", "files") | map(attribute="name") | join(" and ") }} read GWAS-VCF files, which the new system does not use. <a href="/transition/">How to move</a></p>
     <ul class="tools">
     {% for t in tools if t.new == "no" %}{% call tool(t, "h3") %}{% endcall %}{% endfor %}
     </ul>
