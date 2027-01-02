@@ -35,7 +35,7 @@ NUMBER_WORDS = "zero one two three four five six seven eight nine ten".split()
 # Files from each catalogue version that are published for download, and what they are.
 PUBLISHED = {
     "catalog.sqlite": "The whole catalogue as one SQLite file.",
-    "analyses.tsv.gz": "Every listed analysis, one per row, as tab-separated text.",
+    "analyses.tsv.gz": "Every listed GWAS, one per row, as tab-separated text.",
     "stores.tsv": "Every store release, one per row.",
     "changes.tsv": "What this version added, changed or removed.",
 }
@@ -129,18 +129,18 @@ class Site:
             if added:
                 n = fmt.nf(sum(added.values()))
                 if v["first"]:
-                    parts.append(f"Catalogue published with {n} analyses from {fmt.join_and(title(s) for s in added)}.")
+                    parts.append(f"Catalogue published with {n} GWASs from {fmt.join_and(title(s) for s in added)}.")
                 elif len(added) == 1:
                     (sid,) = added
-                    parts.append(f"{n} analyses added: {title(sid)} (`{sid}`).")
+                    parts.append(f"{n} GWASs added: {title(sid)} (`{sid}`).")
                 else:
                     srcs = list(dict.fromkeys(source(s) for s in added))
-                    parts.append(f"{n} analyses added in {len(added)} store releases, from {fmt.join_and(srcs)}.")
+                    parts.append(f"{n} GWASs added in {len(added)} store releases, from {fmt.join_and(srcs)}.")
             if v["changed"]:
-                parts.append(f"Metadata updated for {fmt.nf(sum(v['changed'].values()))} analyses in "
+                parts.append(f"Metadata updated for {fmt.nf(sum(v['changed'].values()))} GWASs in "
                              f"{fmt.join_and(title(s) for s in v['changed'])}.")
             if v["removed"]:
-                parts.append(f"{fmt.nf(sum(v['removed'].values()))} analyses withdrawn.")
+                parts.append(f"{fmt.nf(sum(v['removed'].values()))} GWASs withdrawn.")
             items.append({
                 "kind": "catalogue", "url": f"/news/catalogue-{v['version']}/",
                 "title": "Catalogue published" if v["first"] else "Catalogue updated",

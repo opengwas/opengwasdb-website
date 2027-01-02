@@ -7,9 +7,9 @@
 
 title: How it works
 lede: >-
-  OpenGWAS harmonises published GWAS, imputes them to a shared set of
-  variants, and stores thousands of analyses as one compact table. Reading
-  across variants, regions or analyses takes milliseconds to seconds.
+  OpenGWAS harmonises published GWASs, imputes them to a shared set of
+  variants, and stores thousands of GWASs as one compact table. Reading
+  across variants, regions or GWASs takes milliseconds to seconds.
 points:
   - text: Milliseconds for a PheWAS, seconds for a whole region
     href: "#demo"
@@ -20,27 +20,27 @@ points:
 
 demo:
   # Filled in per Store: analyses, variants, variant, locus, hm3_millions, id, measured
-  axis_x: "{{ analyses }} analyses"
+  axis_x: "{{ analyses }} GWASs"
   axis_y: "{{ variants }} variants"
-  caption: Rows are variants and columns are analyses. Highlighted squares are what the query reads.
+  caption: Rows are variants and columns are GWASs. Highlighted squares are what the query reads.
   shapes:
     phewas:
-      what: One variant in every analysis
+      what: One variant in every GWAS
       sub: "{{ variant }}, a PheWAS"
     tophits:
-      what: Top hits for one analysis
+      what: Top hits for one GWAS
       sub: from the store's built-in index
     hm3:
-      what: The HapMap3 variants for one analysis
+      what: The HapMap3 variants for one GWAS
       sub: "{{ hm3_millions }} million variants, ready for LD score regression"
     regional:
-      what: A 1 Mb region in every analysis
+      what: A 1 Mb region in every GWAS
       sub: "around {{ locus }}"
     random_lookup_10_variants_100_analyses:
-      what: 10 variants in 100 analyses
+      what: 10 variants in 100 GWASs
       sub: picked at random
     bulk:
-      what: One whole analysis, genome-wide
+      what: One whole GWAS, genome-wide
       sub: every association it has
   # Filled in per query: count, time
   result: "{{ count }} associations in {{ time }}."
@@ -52,9 +52,9 @@ imputed:
   title: Imputed, and marked as imputed
   # Filled in: imputed, genome_wide
   body: |-
-    Most genome-wide stores are completed against an LD reference panel matched to their ancestry, so analyses from different studies line up on the same variants. Every imputed value is flagged, and any query can ask for observed values only.
+    Most genome-wide stores are completed against an LD reference panel matched to their ancestry, so GWASs from different studies line up on the same variants. Every imputed value is flagged, and any query can ask for observed values only.
 
-    So far {{ imputed }} of {{ genome_wide }} genome-wide analyses are imputed. The rest are observed-only.
+    So far {{ imputed }} of {{ genome_wide }} GWASs with genome-wide coverage are imputed. The rest are observed-only.
   before: As published
   after: In the store
   key: [Observed, Imputed, Missing]

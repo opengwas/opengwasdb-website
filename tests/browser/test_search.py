@@ -77,7 +77,7 @@ def test_first_page_is_in_the_html_and_the_controls_come_alive(page):
     assert shown_ids(page) == expected
     assert page.is_enabled("#q")
     (total,) = ask("select count(*) from listed_analyses")[0]
-    assert f"{total:,} analyses" in status(page)
+    assert f"{total:,} GWASs" in status(page)
 
 
 def test_next_page_continues_the_listing(page):
@@ -107,7 +107,7 @@ def test_filters_sort_and_counts_agree_with_the_catalogue(page):
     expected = [r[0] for r in ask(
         "select id from listed_analyses where store_id = ? order by analysis_label, id", store)]
     assert shown_ids(page) == expected
-    assert f"{len(expected):,} analys" in status(page)
+    assert f"{len(expected):,} GWAS" in status(page)
     # The other filters' options count only within this Store.
     (n_eur,) = ask("select count(*) from listed_analyses where store_id = ? and ancestry_category = 'EUR'", store)[0]
     option = page.locator("select[name=ancestry] option[value=EUR]").inner_text()
@@ -117,7 +117,7 @@ def test_filters_sort_and_counts_agree_with_the_catalogue(page):
 def test_impossible_combinations_say_so(page):
     page.goto(page.base + "/data/?tissue=whole_blood&outcome=binary")
     page.wait_for_function(BUSY)
-    assert status(page) == "No analyses match these filters."
+    assert status(page) == "No GWASs match these filters."
     assert shown_ids(page) == []
 
 
@@ -142,7 +142,7 @@ def test_a_failed_search_says_so_and_the_next_one_works(page):
 def test_a_page_past_the_end_says_so(page):
     page.goto(page.base + "/data/?page=99999999999")
     assert shown_ids(page) == []
-    assert status(page) == "No more analyses."
+    assert status(page) == "No more GWASs."
 
 
 def test_the_back_button_restores_the_previous_results(page):

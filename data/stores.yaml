@@ -38,7 +38,7 @@ stores:
     short: Chen 2023 metabolome, South Asian
     source: GWAS Catalog
   OGS-00009:
-    title: UK Biobank, MRC IEU analyses (ukb-b)
+    title: UK Biobank, MRC IEU GWASs (ukb-b)
     short: UK Biobank (ukb-b)
     source: UK Biobank (MRC IEU)
   OGS-00011:
