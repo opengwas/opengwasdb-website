@@ -297,6 +297,8 @@ th[aria-sort] .sort::after { opacity: 1; }
 .aims-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px 64px; }
 .aims h3 { font-size: var(--s1); margin: 0 0 8px; }
 .aims p + h3 { margin-top: 28px; }
+.times { margin: 8px 0; padding-left: 1.2em; }
+.now .manhattan { margin-top: 48px; }
 .manhattan .of { margin-bottom: 22px; font-size: var(--s1); }
 .manhattan .of a { font-weight: 500; }
 

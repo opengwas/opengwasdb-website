@@ -8,7 +8,7 @@
   <section class="find">
     <div class="wrap">
       <h1>{{ c.title }}</h1>
-      <p class="lede">{{ h.lede | md_inline }}</p>
+      <p class="lede">{{ c.lede | md_inline }}</p>
       <form role="search" action="/data/" method="get">
         <label for="q">{{ c.search.label }}</label>
         <span class="qbox"><input id="q" name="q" type="search" autocomplete="off" spellcheck="false" required><button type="submit">{{ c.search.button }}</button></span>
@@ -36,34 +36,35 @@
         {% for s in c.status.services %}<div><dt>{% if s.href is defined %}<a href="{{ s.href }}">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}</dt><dd><span class="status {{ s.tone }}">{{ s.status }}</span></dd></div>{% endfor %}
       </dl>
     </div>
-  </section>
-
-  <section class="section aims" id="aims">
-    <h2>{{ c.aims.title }}</h2>
-    <div class="aims-grid">
-      <div>
-        {% if h.small %}<h3>{{ c.aims.small.title }}</h3>
-        <p>{{ h.small | md_inline }}</p>{% endif %}
-        <h3>{{ c.aims.fast.title }}</h3>
-        <p>{{ h.fast | md_inline }} <a href="{{ c.aims.fast.link.href }}">{{ c.aims.fast.link.text }}</a></p>
-      </div>
-      <div>
-        <h3>{{ c.aims.harmonised.title }}</h3>
-        <dl class="facts">{% for k, v in c.aims.harmonised.rows %}<dt>{{ k }}</dt><dd>{{ v | md_inline }}</dd>{% endfor %}</dl>
-      </div>
-    </div>
-  </section>
-
-  {% if h.example %}{% set a = h.example.a %}
-  <section class="section" id="example">
-    <h2>{{ c.example.title }}</h2>
-    <figure class="manhattan">
-      <p class="of"><a href="{{ h.example.href }}">{{ a.analysis_label }}</a> <span class="muted">{{ a.first_author }}, {{ a.year }}</span></p>
+    {% if h.example %}{% set a = h.example.a %}
+    <figure class="manhattan" id="example">
+      <p class="of">{{ c.example.title }} <a href="{{ h.example.href }}">{{ a.analysis_label }}</a>{% if a.first_author and a.year %} <span class="muted">({{ a.first_author }}, {{ a.year }})</span>{% endif %}</p>
       {{ h.example.drawing | safe }}
       <figcaption class="fine">{{ h.example.caption }} <a href="{{ h.example.href }}">{{ c.example.link }}</a></figcaption>
     </figure>
+    {% endif %}
   </section>
-  {% endif %}
+
+  <section class="section aims" id="overview">
+    {% set o = c.overview %}
+    <h2>{{ o.title }}</h2>
+    <div class="aims-grid">
+      <div>
+        <h3>{{ o.modular.title }}</h3>
+        <p>{{ o.modular.text | md_inline }}</p>
+        {% if h.small %}<h3>{{ o.small.title }}</h3>
+        <p>{{ h.small | md_inline }}</p>{% endif %}
+        <h3>{{ o.fast.title }}</h3>
+        <p>{{ o.fast.intro | md_inline }}</p>
+        <ul class="times">{% for name, time in h.fast %}<li>{{ name }}: <strong>{{ time }}</strong></li>{% endfor %}</ul>
+        <p><a href="{{ o.fast.link.href }}">{{ o.fast.link.text }}</a></p>
+      </div>
+      <div>
+        <h3>{{ o.harmonised.title }}</h3>
+        <dl class="facts">{% for k, v in o.harmonised.rows %}<dt>{{ k }}</dt><dd>{{ v | md_inline }}</dd>{% endfor %}</dl>
+      </div>
+    </div>
+  </section>
 
   <section class="section routes">
     {% for r in h.routes %}

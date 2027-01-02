@@ -153,7 +153,7 @@ class Site:
         copy, cat = self.data["home"], self.catalog
         numbers = {"analyses": fmt.nf(totals["analyses"]), "stores": fmt.nf(totals["stores"]),
                    "built": fmt.fdate(meta["built_at"])}
-        status, aims = copy["status"], copy["aims"]
+        status, overview = copy["status"], copy["overview"]
         facets = cat.facets()
         groups = []
         for g in status["groups"]:
@@ -161,24 +161,27 @@ class Site:
             n = sum(row[-1] for row in facets if all(row[i] == v for i, v in at.items()))
             if n:
                 groups.append({**g, "n": n, "href": "/data/?" + urlencode(g["filter"])})
+        rest = totals["analyses"] - sum(g["n"] for g in groups)
+        if rest:
+            groups.append({"name": status["other"], "n": rest, "href": "/data/"})
         counts = cat.associations()
         if counts:
             total = counts["observed"] + counts["imputed"]
             counts = {"total": fmt.fcount(total), "observed_pct": 100 * counts["observed"] / total,
                       **{k: self.fill(status[k], **{k: fmt.fcount(counts[k])}) for k in ("observed", "imputed")}}
         sizes = [s["store_bytes"] for s in stores.values()]
-        small = self.fill(aims["small"]["text"], stores=numbers["stores"], total=fmt.fbytes(sum(sizes)),
+        small = self.fill(overview["small"]["text"], stores=numbers["stores"], total=fmt.fbytes(sum(sizes)),
                           smallest=fmt.fbytes(min(sizes)), largest=fmt.fbytes(max(sizes))) if sizes and all(sizes) else None
-        rec = self.bench["demo"][0]["timings"]
-        fast = self.fill(aims["fast"]["text"], phewas_n=fmt.nf(rec["phewas"]["n"]),
-                         phewas=fmt.fms(rec["phewas"]["ms"]), bulk=fmt.fms(rec["bulk"]["ms"]))
+        rec = self.bench["demo"][0]
+        fast = [(self.fill(name, gwass=f"{rec['n_analyses'] / 1000:.1f}k"), fmt.fsec(rec["timings"][q]["ms"]))
+                for q, name in overview["fast"]["queries"].items()]
         example, a = None, cat.analysis(copy["example"]["analysis"])
         layout = cat.silhouette_layout()
         drawing = a and layout and svg(cat.silhouette(a["id"]), layout)
         if drawing and a["sample_size"] and a["n_loci_5e8"]:
             example = {"a": a, "drawing": drawing[0], "href": f"/data/analyses/{a['store_id']}/{a['analysis_id']}/",
                        "caption": self.fill(copy["example"]["caption"], sample_size=fmt.nf(a["sample_size"]), hits=fmt.nf(a["n_loci_5e8"]))}
-        return {"words": copy, "lede": self.fill(copy["lede"], **numbers), "analyses": numbers["analyses"],
+        return {"words": copy, "analyses": numbers["analyses"],
                 "updated": self.fill(status["updated"], **numbers), "groups": groups, "associations": counts,
                 "small": small, "fast": fast, "example": example,
                 "routes": copy["routes"], "updates_intro": self.fill(copy["updates"]["intro"], **numbers)}

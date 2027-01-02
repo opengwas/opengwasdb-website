@@ -5,12 +5,11 @@
 # Markdown works in every piece of text. Numbers only ever come from data, and
 # the statuses under `status.services` must be true on the day the site goes live.
 
-title: GWAS results you can use together
-# Filled in: analyses
+title: Harmonised GWAS summary statistics
 lede: >-
-  GWAS results come in different formats, genome builds and effect scales.
-  OpenGWAS puts {{ analyses }} analyses into one form, so you can search and
-  compare them without cleaning each one first.
+  OpenGWAS is intended to reduce the friction between genetic association data
+  and the tools used to analyse them. It supports research into the genetic
+  architecture of complex traits, causal inference and related questions.
 search:
   label: Search by trait, gene, consortium or author
   button: Search
@@ -20,22 +19,28 @@ search:
 
 # What OpenGWAS holds and what is running. Every number comes from the catalogue.
 status:
-  title: What's here now
+  title: Current status
   # Filled in: built
   updated: Catalogue updated {{ built }}
   # Filled in: observed, imputed
   associations: associations
   observed: "{{ observed }} observed"
   imputed: "{{ imputed }} imputed"
-  analyses: analyses
+  analyses: GWASs
   # `filter` is a filter of the Data page's search; the count and the link are both made from it
   groups:
     - name: diseases and traits
       filter: {trait: phenotype}
-    - name: gene expression
+    - name: gene expression traits, whole blood
       filter: {trait: molecular, tissue: whole_blood}
+    - name: gene expression traits, liver
+      filter: {trait: molecular, tissue: liver}
     - name: metabolites
       filter: {trait: molecular, tissue: plasma}
+    - name: gut microbial taxa
+      filter: {trait: molecular, tissue: stool}
+  # Whatever the groups above leave out, such as a newly added kind of trait
+  other: others
   services:
     - {name: Search on this site, status: Running, tone: now}
     # "Running" once downloads.live is true in data/site.yaml
@@ -43,50 +48,60 @@ status:
     - {name: API, status: Coming soon, tone: soon}
     - {name: R and Python packages, status: In progress, tone: progress, href: /tools/}
 
-# What the work is for
-aims:
-  title: What we've tried to do
+# Shown under the status figures
+example:
+  title: "Example:"
+  analysis: "OGS-00011:GCST90012104"   # one with X chromosome data; left out when the catalogue doesn't have it
+  # Filled in: sample_size, hits
+  caption: "Chromosomes 1 to X, from left to right. Sample size {{ sample_size }}, with {{ hits }} clumped hits at p ≤ 5×10⁻⁸ (orange dots)."
+  link: Full record
+
+overview:
+  title: Infrastructure overview
+  modular:
+    title: Modular
+    text: Data are released as stores. Each store is a self-contained set of GWASs, usually grouped by source and ancestry, and is designed to be downloaded, queried and updated separately.
   small:
     title: Small enough to use locally
     # Filled in: stores, total, smallest, largest
-    text: All {{ stores }} stores together take {{ total }}. They range from {{ smallest }} to {{ largest }}, and you will be able to download only the ones you need.
+    text: The {{ stores }} current stores occupy {{ total }} in total. Individual stores range from {{ smallest }} to {{ largest }}.
   fast:
     title: Fast
-    # Filled in: phewas_n, phewas, bulk
-    text: In our benchmark on one server, looking up one variant in {{ phewas_n }} analyses took {{ phewas }}. Reading one whole analysis took {{ bulk }}.
-    link: {text: How it works, href: /how-it-works/}
+    intro: "Illustrative benchmarks, measured on one server:"
+    # A query of data/benchmarks.json, and its name. Filled in: gwass (how many the benchmark's store held)
+    queries:
+      phewas: PheWAS across {{ gwass }} GWASs
+      tophits: Top hits for a single GWAS
+      hm3: HapMap3 extraction for a single GWAS
+      regional: 1 Mb region across {{ gwass }} GWASs
+      bulk: Full extraction of a single GWAS
+    link: {text: Benchmark details, href: /how-it-works/}
   harmonised:
-    title: Harmonised
+    title: Harmonisation
     rows:
-      - [Variants, "Alleles aligned to one reference, so effects can be compared"]
-      - [Genome build, "GRCh38 throughout"]
-      - [Effect scale, "Standard deviations for continuous traits, log odds or hazard ratios for disease"]
-      - [Imputation, "Missing variants imputed in most genome-wide stores, and marked as imputed"]
-      - [Ancestry, "Estimated from allele frequencies where the study gives them"]
-      - [Checks, "Allele frequencies, effects and p-values checked where possible"]
-      - [Corrections, "Faults we found and fixed, listed on the analysis's page"]
-
-example:
-  title: An example
-  analysis: "OGS-00011:GCST006867"   # left out when the catalogue doesn't have it
-  # Filled in: sample_size, hits
-  caption: "{{ sample_size }} people, with {{ hits }} clumped hits at p ≤ 5×10⁻⁸ (orange dots)."
-  link: See its checks, corrections and sources
+      - [Variants, "Alleles are aligned to one reference"]
+      - [Genome build, "All positions are on GRCh38"]
+      - [Effect scale, "Standard deviations for continuous traits, log odds or log hazard ratios for disease, with a few exceptions"]
+      - [Imputation, "Missing variants are imputed in most genome-wide stores, and marked as imputed"]
+      - [Ancestry, "Estimated from allele frequencies where these are available"]
+      - [Quality control, "Allele frequencies, effects and p-values are checked where possible"]
+      - [Corrections, "Identified faults are corrected and recorded for each GWAS"]
 
 routes:
-  - title: Using the current OpenGWAS?
+  - title: Retirement of the current service
     text: >-
-      It closes on 31 March 2027. After that, ieugwasr, ieugwaspy and older
-      versions of TwoSampleMR will stop returning data.
-    link: {text: "What's changing, and how to move", href: /transition/}
+      The current OpenGWAS service will be retired on 31 March 2027. After that
+      date, ieugwasr, ieugwaspy and older versions of TwoSampleMR will not
+      return data.
+    link: {text: "Summary of changes and migration", href: /transition/}
   - title: Commercial use
     text: >-
-      Free for non-commercial research. Companies need a licence, and licence
-      fees keep the resource running.
+      Use is free for non-commercial research. A licence is required for
+      companies, and licence fees support the running of the resource.
     link: {text: Licensing, href: /licensing/}
 
 updates:
   title: Data updates
   # Filled in: analyses, stores, built
-  intro: The catalogue holds {{ analyses }} analyses in {{ stores }} store releases, last updated {{ built }}.
+  intro: The catalogue contains {{ analyses }} GWASs in {{ stores }} store releases and was last updated {{ built }}.
   more: All news

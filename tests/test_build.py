@@ -50,7 +50,10 @@ def test_home_page_numbers_come_from_the_catalogue(site):
     out, _ = site
     (n,) = listed("select count(*) from listed_analyses")[0]
     html = (out / "index.html").read_text()
-    assert f"The catalogue holds {n:,} analyses" in html
+    assert f"The catalogue contains {n:,} GWASs" in html
+    # the kinds of trait listed under the total add up to it
+    kinds = re.search(r'<ul class="parts rows">(.*?)</ul>', html, re.S)[1]
+    assert sum(int(k.replace(",", "")) for k in re.findall(r'">([\d,]+) ', kinds)) == n
 
 
 def catalogue_versions():
