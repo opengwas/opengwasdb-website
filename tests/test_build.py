@@ -50,8 +50,8 @@ def test_main_pages_exist(site):
 def test_tools_page_keeps_legacy_tools_apart(site):
     out, _ = site
     new, legacy = (out / "tools/index.html").read_text().split('id="legacy"')
-    for tools, here, elsewhere in ((new, ("ogquery", "opengwasr", "opengwaspy", "TwoSampleMR", "GenomicSEM"), ("ieugwasr", "ieugwaspy")),
-                                   (legacy, ("ieugwasr", "ieugwaspy"), ("ogquery", "TwoSampleMR"))):
+    for tools, here, elsewhere in ((new, ("ogquery", "opengwasr", "opengwaspy", "TwoSampleMR", "GenomicSEM"), ("ieugwasr", "ieugwaspy", "gwasvcf", "pygwasvcf")),
+                                   (legacy, ("ieugwasr", "ieugwaspy", "gwasvcf", "pygwasvcf"), ("ogquery", "TwoSampleMR"))):
         assert all(f">{t}</a></h" in tools for t in here)
         assert not any(f">{t}</a></h" in tools for t in elsewhere)
 

@@ -7,6 +7,7 @@
 #   in progress  being moved over
 #   planned      intended, with nothing released yet
 #   no           does not, and no plans to; `new: no` lists it under "Legacy tools"
+#   files        (`legacy` only) reads GWAS-VCF files, not the API
 #   unknown      not confirmed yet (shown as "To be confirmed")
 
 - name: ogquery
@@ -19,7 +20,7 @@
 - name: opengwasr
   href: https://github.com/opengwas/opengwasr
   language: R
-  what: Query OpenGWAS from R, through the new API or from downloaded stores. Replaces ieugwasr.
+  what: Query OpenGWAS from R, through the new API or from downloaded stores. Replaces ieugwasr and gwasvcf.
   new: in progress
   legacy: no
 
@@ -50,6 +51,20 @@
   what: Query the legacy OpenGWAS API from Python. Replaced by opengwaspy.
   new: no
   legacy: yes
+
+- name: gwasvcf
+  href: https://mrcieu.github.io/gwasvcf/
+  language: R
+  what: Read, query and write GWAS-VCF files from R. Replaced by opengwasr.
+  new: no
+  legacy: files
+
+- name: pygwasvcf
+  href: https://github.com/MRCIEU/pygwasvcf
+  language: Python
+  what: Read GWAS-VCF files from Python.
+  new: no
+  legacy: files
 
 - name: gwasglue2
   href: https://mrcieu.github.io/gwasglue2/
