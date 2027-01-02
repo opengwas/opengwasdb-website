@@ -2,13 +2,13 @@
 {% import "_macros.html" as m %}
 {% set s = store %}
 {% set title = s.title ~ " (" ~ s.id ~ ")" %}
-{% set description = s.title ~ ": " ~ (s.n_analyses | nf) ~ " analyses from " ~ s.source ~ " in OpenGWAS store release " ~ s.id ~ "." %}
+{% set description = s.title ~ ": " ~ (s.n_analyses | nf) ~ " GWASs from " ~ s.source ~ " in OpenGWAS store release " ~ s.id ~ "." %}
 {% block main %}
 <div class="wrap">
   <header class="page-head">
     <p class="crumb"><a href="/data/">Data</a> / <a href="/data/stores/">Store releases</a></p>
     <h1>{{ s.title }}</h1>
-    <p class="lede">{{ m.bean(s.colour) }}{{ s.source }}. Store release <code>{{ s.id }}</code>, {{ s.n_analyses | nf }} analyses.</p>
+    <p class="lede">{{ m.bean(s.colour) }}{{ s.source }}. Store release <code>{{ s.id }}</code>, {{ s.n_analyses | nf }} GWASs.</p>
   </header>
 
   <div class="cols">
@@ -16,7 +16,7 @@
       <h2>About this release</h2>
       <dl class="facts">
         <dt>Store release</dt><dd><code>{{ s.id }}</code></dd>
-        <dt>Analyses</dt><dd>{{ s.n_analyses | nf }}</dd>
+        <dt>GWASs</dt><dd>{{ s.n_analyses | nf }}</dd>
         <dt>Variants</dt><dd>{{ s.n_variants | nf if s.n_variants else "Not recorded" }}</dd>
         {% if s.n_associations %}<dt>Associations</dt><dd>{{ s.n_associations | nf }}</dd>{% endif %}
         <dt>Coverage</dt><dd>{{ s.association_coverage | label("association_coverage") }}</dd>
@@ -28,13 +28,13 @@
       </dl>
 
       <h2>Licences</h2>
-      <p class="intro">Each analysis carries its source's own terms. Check them before using the data.</p>
+      <p class="intro">Each GWAS carries its source's own terms. Check them before using the data.</p>
       <ul class="plain">
-      {% for l in licences %}<li>{{ l.licence or "Not recorded yet" }}: {{ l.n | nf }} {{ "analysis" if l.n == 1 else "analyses" }}</li>{% endfor %}
+      {% for l in licences %}<li>{{ l.licence or "Not recorded yet" }}: {{ l.n | nf }} {{ "GWAS" if l.n == 1 else "GWASs" }}</li>{% endfor %}
       </ul>
       {% if exclusions %}
-      <h2>Analyses left out</h2>
-      <p class="intro">{% set n = exclusions | sum(attribute="n") %}{{ n | nf }} {{ "analysis is" if n == 1 else "analyses are" }} not in this release, for {{ "this reason" if exclusions | length == 1 else "these reasons" }}.</p>
+      <h2>GWASs left out</h2>
+      <p class="intro">{% set n = exclusions | sum(attribute="n") %}{{ n | nf }} {{ "GWAS is" if n == 1 else "GWASs are" }} not in this release, for {{ "this reason" if exclusions | length == 1 else "these reasons" }}.</p>
       <ul class="plain" role="list">
       {% for x in exclusions %}<li>{{ x.reason | label("exclusion") }}: {{ x.n | nf }}</li>{% endfor %}
       </ul>
@@ -48,7 +48,7 @@
   </div>
 
   <section class="section">
-    <h2>Analyses</h2>
+    <h2>GWASs</h2>
     <p class="intro">{% if analyses | length < s.n_analyses %}The first {{ analyses | length }} of {{ s.n_analyses | nf }}, alphabetically. <a href="/data/?store={{ s.id }}&amp;sort=name">Search and sort all {{ s.n_analyses | nf }}</a>.{% else %}All {{ s.n_analyses | nf }}. <a href="/data/?store={{ s.id }}">Search and filter them</a>.{% endif %}</p>
     <ul class="analyses">
     {% for a in analyses %}<li><a href="/data/analyses/{{ a.store_id }}/{{ a.analysis_id }}/">{{ a.analysis_label or a.analysis_id }}</a> <code>{{ a.analysis_id }}</code></li>{% endfor %}

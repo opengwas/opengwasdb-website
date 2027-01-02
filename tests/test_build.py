@@ -170,7 +170,7 @@ def test_a_catalogue_version_that_changed_nothing_gets_no_news_item(site):
         assert f"/news/catalogue-{v}/" not in news
         assert f"/news/catalogue-{v}/" not in feed
         assert not (out / f"news/catalogue-{v}").exists()
-    assert "No changes to listed analyses" not in news
+    assert "No changes to listed GWASs" not in news
 
 
 def test_draft_posts_are_left_out_unless_asked_for(site, tmp_path):

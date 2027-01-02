@@ -1,10 +1,10 @@
 ---
-title: How to read an analysis page
-lede: What the plots, checks and numbers on each analysis page mean.
-description: What the plots, checks, corrections and numbers on OpenGWAS analysis pages mean, and what they can't tell you.
+title: How to read a GWAS page
+lede: What the plots, checks and numbers on each GWAS page mean.
+description: What the plots, checks, corrections and numbers on GWAS pages mean, and what they can't tell you.
 ---
 
-An analysis page is made from our catalogue's records, and the same rules write every page. Some trait labels have been reviewed by hand.
+A GWAS page is made from our catalogue's records, and the same rules write every page. Some trait labels have been reviewed by hand.
 
 ## Association plot
 
@@ -24,9 +24,9 @@ We estimate the breakdown from the study's allele frequencies. It gives shares o
 
 ## Layout
 
-- **Dense:** every analysis in the store shares one list of variants, with a value or a gap for each.
-- **Ragged:** each analysis keeps its own list of variants, so the lists can differ.
-- **Hybrid:** analyses share one list, as in a dense store. Variants a study has beyond that list are kept separately, and are never imputed.
+- **Dense:** every GWAS in the store shares one list of variants, with a value or a gap for each.
+- **Ragged:** each GWAS keeps its own list of variants, so the lists can differ.
+- **Hybrid:** GWASs share one list, as in a dense store. Variants a study has beyond that list are kept separately, and are never imputed.
 
 ## Post GWAS summary imputation
 
@@ -50,7 +50,7 @@ Be careful with a strong association at a variant with a low value. You can filt
 
 ## Checks
 
-A check that could not be made says so. Passing a check does not show that an analysis has no faults.
+A check that could not be made says so. Passing a check does not show that a GWAS has no faults.
 
 **Allele frequencies** compares the study's frequencies with a reference. A pass means they show no sign of being for the wrong allele. It does not show that the effects point the right way. The check can't be made when the study gave no frequencies that can be compared reliably.
 

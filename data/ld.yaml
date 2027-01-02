@@ -26,7 +26,7 @@ kinds:
   - kind: ld_panel
     heading: LD panels
     singular: LD panel
-    what: Per-block eigendecompositions of a reference panel, used to complete (impute) Analyses.
+    what: Per-block eigendecompositions of a reference panel, used to complete (impute) GWASs.
 
 # On the page of a served or retiring LD Store. {{ label }} and {{ ld_id }} are that row's.
 using:
