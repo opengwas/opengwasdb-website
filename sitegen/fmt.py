@@ -31,7 +31,7 @@ LABELS = {
                         "source_trusted_no_af": "As reported by the source",
                         "unassigned": "Not yet assigned"},
     "ontology_method": {"source_provided": "Provided by the source", "unmapped": "Not mapped yet"},
-    "tissue": {"whole_blood": "Whole blood", "plasma": "Plasma"},
+    "tissue": {"whole_blood": "Whole blood", "plasma": "Plasma", "liver": "Liver", "stool": "Stool"},
     "trait_class": {"phenotype": "Phenotype", "molecular": "Molecular trait"},
     "outcome_type": {"binary": "Binary", "continuous": "Continuous"},
     # Why the effect check could not be made.
