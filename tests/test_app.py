@@ -279,6 +279,49 @@ def test_imputation_quality_is_drawn_by_allele_frequency(app, tmp_path):
     assert "Post GWAS summary imputation" not in get(new, f"/data/analyses/{few.replace(':', '/')}/")[2].decode()
 
 
+def test_gaps_in_coverage_are_named_on_the_page(app, tmp_path):
+    """They are newer than the fixture (opengwasdb-stores #424), so they are added to a copy of it."""
+    shutil.copytree(FIXTURE, tmp_path / "catalog", symlinks=True)
+    gaps = ([("12", 38, 134), ("12", 0, 33), ("2", 214, 243)], [("6", 25, 34)], [("1", s, s + 3) for s in range(0, 70, 10)],
+            [], [], [("11", 48, 51)], [], [], [], [])
+    uneven = (0, 0, 0, 0, 1, 1, None, 0, 0, 0)  # None was not checked
+    checked = (2634,) * 7 + (0, 44, 1800)
+    with sqlite3.connect(tmp_path / "catalog" / "current" / "catalog.sqlite") as db:
+        has = {r[1] for r in db.execute("pragma table_info(analyses)")}
+        for column in ("eaf_orientation", "effect_consistency", "effect_consistency_reason", "corrections", "lifted_from",
+                       "completion_n_imputed_total"):
+            if column not in has:
+                db.execute(f"alter table analyses add column {column}")
+        ids = [r[0] for r in db.execute("select id from listed_analyses order by id limit 10")]
+        db.execute("update analyses set completion_n_imputed_total = 5 where id = ?", ids[:1])
+        db.execute("update analyses set completion_n_imputed_total = null where id = ?", ids[2:3])
+        db.execute("drop table if exists coverage")
+        db.execute("drop table if exists coverage_gaps")
+        db.execute("create table coverage (id, blocks_checked, blocks_in_gaps, uneven)")
+        db.execute("create table coverage_gaps (id, chromosome, start_mb, end_mb)")
+        for id, found, flag, n in zip(ids, gaps, uneven, checked):
+            if flag is not None:
+                db.execute("insert into coverage values (?, ?, ?, ?)", (id, n, sum(b - a for _, a, b in found), flag))
+            db.executemany("insert into coverage_gaps values (?, ?, ?, ?)", [(id, *g) for g in found])
+    build(tmp_path / "catalog", tmp_path / "_site")
+    new = App(tmp_path / "_site")
+    page = lambda id: get(new, f"/data/analyses/{id.replace(':', '/')}/")[2].decode()
+    some, mhc, many, none, sparse, both, unmeasured, nowhere, little, most = map(page, ids)
+    said = lambda html: html.split("<dt>Genome coverage</dt><dd>")[1].split("</dd>")[0]
+    assert said(some).startswith("Almost no observed variants in chr2: 214–243 Mb; chr12: 0–33 and 38–134 Mb. Finding no association there "
+                                 "is not evidence that there is none. Any imputed values there are less certain, and")
+    assert said(mhc).startswith("No or almost no observed variants around the MHC (chr6: 25–34 Mb), a region often left out on purpose.")
+    assert "in 7 regions, 1% of the genome we checked." in said(many) and "<summary>Show the regions</summary>" in said(many)
+    assert "imputed values" not in said(many)
+    assert "Passed" in said(none) and "regions" not in said(none)
+    assert "Passed" not in said(sparse) and "concentrated in some regions" in said(sparse)
+    assert "chr11: 48–51 Mb" in said(both) and "concentrated in some regions" in said(both)
+    assert "Genome coverage" not in unmeasured
+    for html in (nowhere, little):
+        assert "Could not be checked" in said(html) and "too few observed variants to tell in most" in said(html) and "Passed" not in said(html)
+    assert "Passed" in said(most) and "In 68% of the regions we look at." in said(most) and "In 100%" not in said(none)
+
+
 def test_an_analysis_page_links_to_other_sites(app):
     links = {"GCST000998": ["https://www.ebi.ac.uk/gwas/studies/GCST000998", "https://gpmap.opengwas.io/trait.html?id=ebi-a-GCST000998"],
              "ENSG00000000419": ["https://www.ensembl.org/id/ENSG00000000419", "https://gpmap.opengwas.io/gene.html?id=DPM1"],

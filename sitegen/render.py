@@ -25,6 +25,8 @@ def environment(root: Path, site: dict, assets: dict) -> jinja2.Environment:
         nf=fmt.nf, sig=fmt.sig, fdate=fmt.fdate, isodate=fmt.isodate, fms=fmt.fms, fbytes=fmt.fbytes, fsize=fmt.fsize,
         label=lambda code, kind: fmt.label(kind, code), ancestry=fmt.ancestry, mixture=fmt.mixture,
         corrections=fmt.corrections,
+        regions=fmt.regions,
+        mhc_only=fmt.mhc_only,
         converted_from=fmt.converted_from,
         recorded=fmt.recorded, nf_rec=lambda v: fmt.recorded(v, fmt.nf),
         bytes_rec=lambda v: fmt.recorded(v, fmt.fbytes), date_rec=lambda v: fmt.recorded(v, fmt.fdate),

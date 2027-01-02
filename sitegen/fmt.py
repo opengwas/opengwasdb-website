@@ -105,6 +105,19 @@ def corrections(codes: str | None) -> list[str]:
     return list(dict.fromkeys(CORRECTIONS.get(c) or f"Another correction ({c.replace('_', ' ')})" for c in (codes or "").split()))
 
 
+def regions(gaps: list[dict]) -> str:
+    """Gaps in genomic order, as "chr12: 0–33 and 38–134 Mb; chr20: 30–65 Mb"."""
+    by = {}
+    for g in gaps:
+        by.setdefault(g["chromosome"], []).append(f"{g['start_mb']}–{g['end_mb']}")
+    return "; ".join(f"chr{c}: {', '.join(r[:-1])}{' and ' if r[1:] else ''}{r[-1]} Mb" for c, r in by.items())
+
+
+def mhc_only(gaps: list[dict]) -> bool:
+    """Whether every gap lies around the MHC, which studies often leave out on purpose."""
+    return bool(gaps) and all(g["chromosome"] == "6" and g["start_mb"] >= 24 and g["end_mb"] <= 36 for g in gaps)
+
+
 def label(kind: str, code) -> str:
     if code is None or code == "":
         return ""

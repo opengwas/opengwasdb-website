@@ -142,6 +142,16 @@ class Catalog:
         """Its imputed associations by band of allele frequency, rarest first; none where nothing was imputed."""
         return self._rows("select * from imputation_quality where id = ? order by maf_from", id)
 
+    def coverage(self, id: str) -> dict | None:
+        """What the check for regions with almost no observed variants found, with its gaps in genomic order; None
+        where it was not made, as for cis-only studies, or in a catalogue from before it. `checked` is the share of the
+        regions checked in any study that hold enough expected variants to tell in this one."""
+        if not self._rows("select 1 from sqlite_master where type = 'table' and name = 'coverage_gaps'"):
+            return None
+        rows = self._rows("select *, 1.0 * blocks_checked / max(1, (select max(blocks_checked) from coverage)) checked from coverage where id = ?", id)
+        return {**rows[0], "gaps": self._rows("select chromosome, start_mb, end_mb from coverage_gaps where id = ? "
+                                              "order by cast(chromosome as integer), start_mb", id)} if rows else None
+
     def completion_panels(self) -> dict[str, dict]:
         """The LD panel each Store's imputed associations came from, by store id; none in an older catalogue.
         `name` is the panel's sources without the ids and citations in brackets."""
