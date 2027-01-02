@@ -19,7 +19,7 @@ After 31 March, ieugwasr, ieugwaspy and older versions of TwoSampleMR will stop 
 
 |  | Current system | New system |
 |---|---|---|
-| Unit of data | Datasets, in batches such as `ieu-a` and `ukb-b` | Analyses, in stores such as `OGS-00009` |
+| Unit of data | Datasets, in batches such as `ieu-a` and `ukb-b` | GWASs, in stores such as `OGS-00009` |
 | Genome build | hg19 | hg38 |
 | Variant ID | rsID | Chromosome, position, reference and alternative allele (`chr:pos:REF:ALT`). You can still look variants up by rsID |
 | Missing variants | LD proxies, found when you query | Imputed when most genome-wide stores are built, and marked as imputed. LD proxies are still available if you ask for them |
@@ -29,7 +29,7 @@ After 31 March, ieugwasr, ieugwaspy and older versions of TwoSampleMR will stop 
 
 **Expect different results.** Rerunning an old script on the new system won't always give the same answer, because the variants, LD reference panels and effect scales have changed.
 
-**The number of analyses differs too.** The two systems count different collections: some datasets are replaced by a newer release, and others are still being moved. The [Data](/data/) page lists what the new catalogue holds today.
+**The number of GWASs differs too.** The two systems count different collections: some datasets are replaced by a newer release, and others are still being moved. The [Data](/data/) page lists what the new catalogue holds today.
 
 ## Legacy IDs
 

@@ -244,12 +244,12 @@ def test_checks_and_corrections_show_when_the_catalogue_has_them(app, site, tmp_
     assert "<dt>Original scale</dt><dd>Difference in risk, from a linear model" in converted
     assert "<dt>Rescaling</dt><dd>Converted to log odds ratios per allele</dd>" in converted and "<dd>None</dd>" not in converted
     page = (tmp_path / "_site" / f"data/stores/{store}/index.html").read_text()
-    assert "1,106 analyses are not in this release" in page
+    assert "1,106 GWASs are not in this release" in page
     assert page.index("Removed after a later review: 1,102") < page.index("Implausible Z-scores: 4")
     # A catalogue from before them says nothing of them.
     if "corrections" not in has:
         assert "<h2>Checks</h2>" not in get(app, f"/data/analyses/{ids[0].replace(':', '/')}/")[2].decode()
-        assert "Analyses left out" not in (site / f"data/stores/{store}/index.html").read_text()
+        assert "GWASs left out" not in (site / f"data/stores/{store}/index.html").read_text()
 
 
 def test_imputation_quality_is_drawn_by_allele_frequency(app, tmp_path):

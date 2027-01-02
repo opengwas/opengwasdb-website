@@ -6,13 +6,15 @@ lede: OpenGWAS collects published GWAS summary statistics, harmonises them, impu
 ## How it works
 
 1. **Collect.** Published summary statistics from large studies and consortia, each recorded with where it came from.
-2. **Harmonise.** Alleles are aligned to one reference, quality checked, and each analysis is assigned an ancestry group where its data allow it.
-3. **Complete.** In most genome-wide stores, missing variants are imputed from a reference panel matched to the analysis's ancestry. Imputed values are always marked as imputed.
-4. **Release.** Each store is checked, then published with its own ID, such as `OGS-00009`. Each analysis has an ID within its store.
+2. **Harmonise.** Alleles are aligned to one reference, quality checked, and each GWAS is assigned an ancestry group where its data allow it.
+3. **Complete.** In most genome-wide stores, missing variants are imputed from a reference panel matched to the GWAS's ancestry. Imputed values are always marked as imputed.
+4. **Release.** Each store is checked, then published with its own ID, such as `OGS-00009`. Each GWAS has an ID within its store.
+
+[How it works](/how-it-works/) shows how fast the stores are to query, what imputation adds and how small they are.
 
 ## The catalogue
 
-The [Data](/data/) page lists every analysis in the current catalogue. You can search the list there or download it. Downloads of the stores themselves are coming later. [What's changing](/transition/) explains how it differs from the previous OpenGWAS.
+The [Data](/data/) page lists every GWAS in the current catalogue. You can search the list there or download it. Downloads of the stores themselves are coming later. [What's changing](/transition/) explains how it differs from the previous OpenGWAS.
 
 ## Who runs it
 
@@ -26,7 +28,7 @@ A paper describing the new stores is in preparation. Until it is published, plea
 
 If you used the current OpenGWAS API or GWAS-VCF files, the [terms of use](/legal/terms/) list further papers to cite.
 
-Please also cite the original study for each analysis you use. Each analysis's page links to its publication.
+Please also cite the original study for each GWAS you use. Each GWAS page links to its publication.
 
 ## Development
 

@@ -5,6 +5,7 @@
 # (decision 11). Use one of:
 #   yes          works today
 #   in progress  being moved over
+#   planned      intended, with nothing released yet
 #   no           does not, and no plans to; `new: no` lists it under "Legacy tools"
 #   unknown      not confirmed yet (shown as "To be confirmed")
 
@@ -62,4 +63,11 @@
   language: Web
   what: Browse pleiotropy and shared causal variants across thousands of traits.
   new: in progress
+  legacy: unknown
+
+- name: GenomicSEM
+  href: https://github.com/GenomicSEM/GenomicSEM
+  language: R
+  what: Structural equation modelling of the genetic covariance between traits, from GWAS summary statistics. It would use the HapMap3 variants that genome-wide stores keep ready to extract.
+  new: planned
   legacy: unknown

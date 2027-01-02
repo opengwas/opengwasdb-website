@@ -77,13 +77,26 @@ class Catalog:
                where l.access_posture = 'public'""")}
 
     def totals(self) -> dict:
+        """`imputed` counts the genome-wide Analyses with imputed associations. One whose
+        total isn't recorded counts when its Store is a completed one."""
+        counted = any(c["name"] == "completion_n_imputed_total" for c in self._rows("pragma table_info(analyses)"))
         r = self._rows(
-            """select count(*) as analyses,
+            f"""select count(*) as analyses,
                       count(distinct a.store_id) as stores,
                       sum(s.association_coverage = 'gwas') as genome_wide,
-                      sum(s.association_coverage = 'gwas' and s.completion_state = 'reference_completed') as imputed
+                      sum(s.association_coverage = 'gwas' and s.completion_state = 'reference_completed'
+                          {'and coalesce(a.completion_n_imputed_total, 1) > 0' if counted else ''}) as imputed
                from listed_analyses a join stores s using (store_id)""")[0]
         return {k: r[k] or 0 for k in r}
+
+    def associations(self) -> dict | None:
+        """How many associations were observed and how many imputed, or None unless every analysis has its count."""
+        if not any(c["name"] == "n_observed" for c in self._rows("pragma table_info(analyses)")):
+            return None
+        r = self._rows("""select sum(n_observed) as observed, coalesce(sum(completion_n_imputed_total), 0) as imputed,
+                                 sum(n_observed is null or (completion_n_imputed_total is null and completion_state is not 'observed_only')) as unknown
+                          from listed_analyses a join stores using (store_id)""")[0]
+        return None if r["unknown"] or not r["observed"] else {"observed": r["observed"], "imputed": r["imputed"]}
 
     def ancestry(self, store_id: str | None = None) -> list[dict]:
         where, args = ("where store_id = ?", (store_id,)) if store_id else ("", ())

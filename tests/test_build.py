@@ -5,8 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from sitegen import content
+from sitegen import content, fmt
 from sitegen.build import build
+from sitegen.catalog import Catalog
 from sitegen.check import check
 
 FIXTURE = Path(__file__).parent / "fixtures" / "catalog"
@@ -49,17 +50,91 @@ def test_main_pages_exist(site):
 def test_tools_page_keeps_legacy_tools_apart(site):
     out, _ = site
     new, legacy = (out / "tools/index.html").read_text().split('id="legacy"')
-    for tools, here, elsewhere in ((new, ("ogquery", "opengwasr", "opengwaspy", "TwoSampleMR"), ("ieugwasr", "ieugwaspy")),
+    for tools, here, elsewhere in ((new, ("ogquery", "opengwasr", "opengwaspy", "TwoSampleMR", "GenomicSEM"), ("ieugwasr", "ieugwaspy")),
                                    (legacy, ("ieugwasr", "ieugwaspy"), ("ogquery", "TwoSampleMR"))):
-        assert all(f">{t}</a></h3>" in tools for t in here)
-        assert not any(f">{t}</a></h3>" in tools for t in elsewhere)
+        assert all(f">{t}</a></h" in tools for t in here)
+        assert not any(f">{t}</a></h" in tools for t in elsewhere)
 
 
 def test_home_page_numbers_come_from_the_catalogue(site):
     out, _ = site
     (n,) = listed("select count(*) from listed_analyses")[0]
     html = (out / "index.html").read_text()
-    assert f"The catalogue holds {n:,} analyses" in html
+    assert f"The catalogue contains {n:,} GWASs" in html
+    # the kinds of trait listed under the total add up to it
+    kinds = re.search(r'<ul class="parts rows">(.*?)</ul>', html, re.S)[1]
+    assert sum(int(k.replace(",", "")) for k in re.findall(r'>([\d,]+) ', kinds)) == n
+
+
+def test_home_page_associations_add_up_or_are_left_out(site, tmp_path):
+    out, _ = site
+    html = (out / "index.html").read_text()
+    cat = Catalog(FIXTURE)
+    counts = cat.associations()
+    if counts:
+        observed, imputed = listed("select sum(n_observed), sum(completion_n_imputed_total) from listed_analyses")[0]
+        assert counts == {"observed": observed, "imputed": imputed or 0}
+    assert ('class="split"' in html) == bool(counts)
+
+
+def test_a_gwas_with_nothing_imputed_is_not_counted_as_imputed():
+    cat = Catalog.__new__(Catalog)
+    cat.db = sqlite3.connect(":memory:")
+    cat.db.row_factory = sqlite3.Row
+    cat.db.executescript("""create table stores (store_id, completion_state, association_coverage);
+        create table analyses (store_id, completion_n_imputed_total); create view listed_analyses as select * from analyses;
+        insert into stores values ('A', 'reference_completed', 'gwas'), ('B', 'observed_only', 'gwas'), ('C', 'reference_completed', 'cis');
+        insert into analyses values ('A', 7), ('A', 0), ('A', null), ('B', null), ('C', 7)""")
+    assert cat.totals() == {"analyses": 5, "stores": 3, "genome_wide": 4, "imputed": 2}
+
+
+def test_home_page_shows_the_associations(tmp_path, monkeypatch):
+    monkeypatch.setattr(Catalog, "associations", lambda self: {"observed": 273_178_457_776, "imputed": 50_203_492_279})
+    build(FIXTURE, tmp_path / "_site")
+    html = (tmp_path / "_site/index.html").read_text().replace(fmt.NBSP, " ")
+    assert "<strong>323 billion</strong> associations" in html
+    assert "273 billion observed" in html and "50 billion imputed" in html
+    assert 'class="o" style="width:84.5%"' in html
+
+
+def test_only_the_page_itself_is_marked_as_current(site):
+    out, _ = site
+    assert '<a href="/about/" aria-current="page">' in (out / "about/index.html").read_text()
+    assert '<a href="/about/" aria-current="true">' in (out / "how-it-works/index.html").read_text()
+
+
+def test_associations_need_a_count_for_every_analysis():
+    def at(rows, columns="n_observed, completion_n_imputed_total"):
+        cat = Catalog.__new__(Catalog)
+        cat.db = sqlite3.connect(":memory:")
+        cat.db.row_factory = sqlite3.Row
+        cat.db.executescript(f"create table stores (store_id, completion_state); create table analyses (store_id, {columns});"
+                             "create view listed_analyses as select * from analyses;"
+                             "insert into stores values ('A', 'reference_completed'), ('B', 'observed_only'), ('C', null)")
+        cat.db.executemany(f"insert into analyses values ({', '.join('?' * len(rows[0]))})", rows)
+        return cat.associations()
+    assert at([("A", 5, 2), ("B", 3, None)]) == {"observed": 8, "imputed": 2}
+    assert at([("A", 5, 2), ("B", None, None)]) is None   # not counted yet
+    assert at([("C", 5, None)]) is None                   # a store whose state isn't recorded
+    assert at([("A", 5, None)]) is None                   # imputed, but not how many
+    assert at([("A", 2)], "completion_n_imputed_total") is None   # an older catalogue
+
+
+@pytest.mark.parametrize("n,text", [(273_178_457_776, "273 billion"), (5_200_000, "5.2 million"), (12_345, "12,345"), (999_960_000, "1.0 billion")])
+def test_long_counts_are_shortened(n, text):
+    assert fmt.fcount(n).replace(fmt.NBSP, " ") == text
+
+
+def test_rough_times_and_sizes():
+    assert [fmt.fsec(ms).replace(fmt.NBSP, " ") for ms in (45.3, 99.7, 469.8, 8152.7)] == ["45 ms", "0.1 s", "0.5 s", "8.2 s"]
+    assert fmt.fbytes(999_838_398_585).replace(fmt.NBSP, " ") == "1.0 TB"
+
+
+def test_how_it_works_holds_the_query_tour(site):
+    out, _ = site
+    html = (out / "how-it-works/index.html").read_text()
+    assert all(f'id="{i}"' in html for i in ("demo", "imputed", "size"))
+    assert 'href="/how-it-works/"' in (out / "index.html").read_text()
 
 
 def catalogue_versions():
@@ -95,7 +170,7 @@ def test_a_catalogue_version_that_changed_nothing_gets_no_news_item(site):
         assert f"/news/catalogue-{v}/" not in news
         assert f"/news/catalogue-{v}/" not in feed
         assert not (out / f"news/catalogue-{v}").exists()
-    assert "No changes to listed analyses" not in news
+    assert "No changes to listed GWASs" not in news
 
 
 def test_draft_posts_are_left_out_unless_asked_for(site, tmp_path):

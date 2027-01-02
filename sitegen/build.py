@@ -18,14 +18,16 @@ import sys
 import time
 from itertools import batched, chain
 from pathlib import Path
+from urllib.parse import urlencode
 
 import jinja2
 from markupsafe import Markup
 
 from . import content, fmt
-from .app import MAX_DEPTH, PER_PAGE
+from .app import FILTERS, MAX_DEPTH, PER_PAGE
 from .catalog import Catalog
 from .render import environment, load_data, name_stores
+from .silhouette import svg
 
 ROOT = Path(__file__).resolve().parent.parent
 SITEMAP_CHUNK = 40_000          # the sitemap protocol allows 50,000 URLs per file
@@ -33,7 +35,7 @@ NUMBER_WORDS = "zero one two three four five six seven eight nine ten".split()
 # Files from each catalogue version that are published for download, and what they are.
 PUBLISHED = {
     "catalog.sqlite": "The whole catalogue as one SQLite file.",
-    "analyses.tsv.gz": "Every listed analysis, one per row, as tab-separated text.",
+    "analyses.tsv.gz": "Every listed GWAS, one per row, as tab-separated text.",
     "stores.tsv": "Every store release, one per row.",
     "changes.tsv": "What this version added, changed or removed.",
 }
@@ -127,18 +129,18 @@ class Site:
             if added:
                 n = fmt.nf(sum(added.values()))
                 if v["first"]:
-                    parts.append(f"Catalogue published with {n} analyses from {fmt.join_and(title(s) for s in added)}.")
+                    parts.append(f"Catalogue published with {n} GWASs from {fmt.join_and(title(s) for s in added)}.")
                 elif len(added) == 1:
                     (sid,) = added
-                    parts.append(f"{n} analyses added: {title(sid)} (`{sid}`).")
+                    parts.append(f"{n} GWASs added: {title(sid)} (`{sid}`).")
                 else:
                     srcs = list(dict.fromkeys(source(s) for s in added))
-                    parts.append(f"{n} analyses added in {len(added)} store releases, from {fmt.join_and(srcs)}.")
+                    parts.append(f"{n} GWASs added in {len(added)} store releases, from {fmt.join_and(srcs)}.")
             if v["changed"]:
-                parts.append(f"Metadata updated for {fmt.nf(sum(v['changed'].values()))} analyses in "
+                parts.append(f"Metadata updated for {fmt.nf(sum(v['changed'].values()))} GWASs in "
                              f"{fmt.join_and(title(s) for s in v['changed'])}.")
             if v["removed"]:
-                parts.append(f"{fmt.nf(sum(v['removed'].values()))} analyses withdrawn.")
+                parts.append(f"{fmt.nf(sum(v['removed'].values()))} GWASs withdrawn.")
             items.append({
                 "kind": "catalogue", "url": f"/news/catalogue-{v['version']}/",
                 "title": "Catalogue published" if v["first"] else "Catalogue updated",
@@ -147,8 +149,46 @@ class Site:
             })
         return items
 
-    def home(self, totals: dict, stores: dict, meta: dict) -> dict:
-        copy, b = self.data["home"], self.bench
+    def home(self, totals: dict, meta: dict, stores: dict) -> dict:
+        copy, cat = self.data["home"], self.catalog
+        numbers = {"analyses": fmt.nf(totals["analyses"]), "stores": fmt.nf(totals["stores"]),
+                   "built": fmt.fdate(meta["built_at"])}
+        status, overview = copy["status"], copy["overview"]
+        facets = cat.facets()
+        groups = []
+        for g in status["groups"]:
+            at = {cat.FACETS.index(FILTERS[k]): v for k, v in g["filter"].items()}
+            n = sum(row[-1] for row in facets if all(row[i] == v for i, v in at.items()))
+            if n:
+                groups.append({**g, "n": n, "href": "/data/?" + urlencode(g["filter"])})
+        rest = totals["analyses"] - sum(g["n"] for g in groups)
+        if rest:
+            groups.append({"name": status["other"], "n": rest, "href": None})
+        counts = cat.associations()
+        if counts:
+            total = counts["observed"] + counts["imputed"]
+            counts = {"total": fmt.fcount(total), "observed_pct": 100 * counts["observed"] / total,
+                      **{k: self.fill(status[k], **{k: fmt.fcount(counts[k])}) for k in ("observed", "imputed")}}
+        sizes = [s["store_bytes"] for s in stores.values()]
+        small = self.fill(overview["small"]["text"], stores=numbers["stores"], total=fmt.fbytes(sum(sizes)),
+                          smallest=fmt.fbytes(min(sizes)), largest=fmt.fbytes(max(sizes))) if sizes and all(sizes) else None
+        rec = self.bench["demo"][0]
+        fast = [(self.fill(name, gwass=f"{rec['n_analyses'] / 1000:.1f}k"), fmt.fsec(rec["timings"][q]["ms"]))
+                for q, name in overview["fast"]["queries"].items()]
+        example, a = None, cat.analysis(copy["example"]["analysis"])
+        layout = cat.silhouette_layout()
+        drawing = a and layout and svg(cat.silhouette(a["id"]), layout)
+        if drawing and drawing[1] == "dots" and a["sample_size"] and a["n_loci_5e8"]:
+            example = {"a": a, "drawing": drawing[0], "href": f"/data/analyses/{a['store_id']}/{a['analysis_id']}/",
+                       "caption": self.fill(copy["example"]["caption"], sample_size=fmt.nf(a["sample_size"]), hits=fmt.nf(a["n_loci_5e8"]))}
+        return {"words": copy, "analyses": numbers["analyses"],
+                "updated": self.fill(status["updated"], **numbers), "groups": groups, "associations": counts,
+                "small": small, "fast": fast, "example": example,
+                "routes": copy["routes"], "updates_intro": self.fill(copy["updates"]["intro"], **numbers)}
+
+    def how(self, totals: dict, stores: dict) -> dict:
+        """The "How it works" page: the query tour, imputation and sizes."""
+        copy, b = self.data["how"], self.bench
         demo = []
         for rec in b["demo"]:
             sid = rec["store"]
@@ -183,11 +223,9 @@ class Site:
                                store=fmt.fbytes(r["store_bytes"]), ratio=f"{r['source_bytes'] / r['store_bytes']:.1f}"),
         } for r in size]
         sp = b["sparse_example"]
-        numbers = {"analyses": fmt.nf(totals["analyses"]), "stores": fmt.nf(totals["stores"]),
-                   "genome_wide": fmt.nf(totals["genome_wide"]), "imputed": fmt.nf(totals["imputed"]),
-                   "built": fmt.fdate(meta["built_at"])}
+        numbers = {k: fmt.nf(totals[k]) for k in ("genome_wide", "imputed")}
         return {
-            "words": copy, "numbers": numbers, "demo": demo, "first_shape": first_shape,
+            "words": copy, "demo": demo, "first_shape": first_shape,
             "demo_json": json.dumps({
                 "stores": demo, "cells": {k: demo_cells(k) for k in copy["demo"]["shapes"]},
                 "first": first_shape, "dwell": 3400}).replace("</", "<\\/"),  # safe inside <script>
@@ -206,8 +244,6 @@ class Site:
                 "note": self.fill(copy["size"]["note"], name=stores[sp["store"]]["source"] if sp["store"] in stores else sp["store"],
                                   source=fmt.fbytes(sp["source_bytes"]), store=fmt.fbytes(sp["store_bytes"])),
             },
-            "routes": [{**r, "text": self.fill(r["text"], **numbers)} for r in copy["routes"]],
-            "updates_intro": self.fill(copy["updates"]["intro"], **numbers),
         }
 
     def publish_catalogue(self) -> dict:
@@ -323,8 +359,10 @@ class Site:
         news.sort(key=lambda n: fmt.isodate(n["date"]) + str(n["date"])[10:], reverse=True)
 
         # Home
-        self.write("/", "home.html", section="home", home=self.home(totals, by_id, meta),
+        self.write("/", "home.html", section="home", home=self.home(totals, meta, by_id),
                    updates=[n for n in news if n["kind"] == "catalogue"][:3])
+
+        self.write("/how-it-works/", "how.html", section="about", how=self.how(totals, by_id))
 
         # Data: the catalogue and each Store Release. Analysis pages are made on request (sitegen/app.py).
         download = self.publish_catalogue()
@@ -362,7 +400,7 @@ class Site:
             t = dict(t)
             for k in ("new", "legacy"):
                 v = {True: "yes", False: "no"}.get(t[k], t[k])
-                if v not in ("yes", "in progress", "no", "unknown"):
+                if v not in ("yes", "in progress", "planned", "no", "unknown"):
                     raise ValueError(f"data/tools.yaml: {t['name']}: {k} is {v!r}")
                 t[k] = v
             if t["new"] == "no" and t["legacy"] != "yes":

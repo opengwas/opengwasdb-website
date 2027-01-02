@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% set title = "Tools" %}
 {% set description = "Software that works with OpenGWAS data." %}
-{% set said = {"yes": "Yes", "in progress": "In progress", "no": "No", "unknown": "To be confirmed"} %}
-{% macro tool(t) %}
+{% set said = {"yes": "Yes", "in progress": "In progress", "planned": "Planned", "no": "No", "unknown": "To be confirmed"} %}
+{% macro tool(t, h) %}
     <li>
-      <h3><a href="{{ t.href }}">{{ t.name }}</a></h3>
+      <{{ h }}><a href="{{ t.href }}">{{ t.name }}</a></{{ h }}>
       <p class="lang">{{ t.language }}</p>
       <p>{{ t.what | md_inline }}</p>
       {{ caller() }}
@@ -14,26 +14,22 @@
 <div class="wrap">
   <header class="page-head">
     <h1>Tools</h1>
-    <p class="lede">Software that reads OpenGWAS data.</p>
+    <p class="lede">Software that reads OpenGWAS data, and whether it works with the new store releases yet. <a href="/how-it-works/">How it works</a> describes the stores.</p>
   </header>
   {# A tool with no plans to move to the new system (`new: no`) is a legacy one. #}
-  <section id="new">
-    <h2>For the new OpenGWAS</h2>
-    <p class="intro">Some of these are still being moved to the new store releases.</p>
-    <ul class="tools">
-    {% for t in tools if t.new != "no" %}{% call tool(t) %}
-      <dl class="compat">
-        <div><dt>New store releases</dt><dd class="status {{ t.new | replace(' ', '-') }}">{{ said[t.new] }}</dd></div>
-        {% if t.legacy == "yes" %}<div><dt>Legacy OpenGWAS API</dt><dd class="status yes">Yes</dd></div>{% endif %}
-      </dl>
-    {% endcall %}{% endfor %}
-    </ul>
-  </section>
+  <ul class="tools">
+  {% for t in tools if t.new != "no" %}{% call tool(t, "h2") %}
+    <dl class="compat">
+      <div><dt>New store releases</dt><dd class="status {{ t.new | replace(' ', '-') }}">{{ said[t.new] }}</dd></div>
+      {% if t.legacy == "yes" %}<div><dt>Legacy OpenGWAS API</dt><dd class="status yes">Yes</dd></div>{% endif %}
+    </dl>
+  {% endcall %}{% endfor %}
+  </ul>
   <section class="section" id="legacy">
     <h2>Legacy tools</h2>
     <p class="intro">These use the current OpenGWAS API only, and will stop returning data when it is switched off on 31 March 2027. <a href="/transition/">How to move</a></p>
     <ul class="tools">
-    {% for t in tools if t.new == "no" %}{% call tool(t) %}{% endcall %}{% endfor %}
+    {% for t in tools if t.new == "no" %}{% call tool(t, "h3") %}{% endcall %}{% endfor %}
     </ul>
   </section>
 </div>
