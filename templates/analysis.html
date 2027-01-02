@@ -102,7 +102,7 @@
   </div>
 
   {% set checked = a.eaf_orientation is defined %}
-  {% set no_evidence = "Finding no association there is not evidence that there is none." ~ (" Imputed values there are less certain, and the imputation agreement score cannot test them." if a.completion_n_imputed_total is defined and a.completion_n_imputed_total else "") %}
+  {% set no_evidence = "Finding no association there is not evidence that there is none." ~ (" Any imputed values there are less certain, and the imputation agreement score cannot test them." if a.completion_n_imputed_total is defined and a.completion_n_imputed_total else "") %}
   {% if quality or checked %}
   <div class="cols">
     {% if quality %}
@@ -136,7 +136,8 @@
         {%- elif coverage.gaps | length > 6 %}Almost no observed variants in {{ coverage.gaps | length }} regions, {{ "%.0f" | format(100 * coverage.blocks_in_gaps / coverage.blocks_checked) }}% of the genome we checked. {{ no_evidence }}
         <details><summary>Show the regions</summary><p class="dd-note">{{ coverage.gaps | regions }}</p></details>
         {%- elif coverage.gaps %}Almost no observed variants in {{ coverage.gaps | regions }}. {{ no_evidence }}
-        {%- elif not coverage.uneven %}{{ m.passed() }}{% endif %}
+        {%- elif not coverage.uneven and coverage.checked < 0.5 %}{{ m.unchecked() }}<p class="dd-note">The study has too few observed variants to tell in most regions.</p>
+        {%- elif not coverage.uneven %}{{ m.passed() }}{% if coverage.checked < 0.95 %}<p class="dd-note">In {{ "%.0f" | format(100 * coverage.checked) }}% of the genome. The study has too few observed variants to tell elsewhere.</p>{% endif %}{% endif %}
         {%- if coverage.uneven %}<p{% if coverage.gaps %} class="dd-note"{% endif %}>Observed variants are concentrated in some regions, as on arrays made for chosen regions, and are sparse elsewhere.</p>{% endif %}</dd>
         {% endif %}
       </dl>
