@@ -40,7 +40,7 @@
         {% if item.soon is defined and item.soon %}
         <li><span class="soon" title="{{ item.hint }}">{{ item.label }}<small>soon</small></span></li>
         {% else %}
-        <li><a href="{{ item.href }}"{% if item.href.strip("/") == section %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+        <li><a href="{{ item.href }}"{% if item.href.strip("/") == section %} aria-current="{{ "page" if url == item.href else "true" }}"{% endif %}>{{ item.label }}</a></li>
         {% endif %}
       {% endfor %}
       </ul>

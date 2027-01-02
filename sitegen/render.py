@@ -12,7 +12,7 @@ from . import content, fmt
 
 def load_data(root: Path) -> dict:
     return {name: yaml.safe_load((root / "data" / f"{name}.yaml").read_text())
-            for name in ("site", "home", "stores", "tools", "ld")}
+            for name in ("site", "home", "how", "stores", "tools", "ld")}
 
 
 def environment(root: Path, site: dict, assets: dict) -> jinja2.Environment:

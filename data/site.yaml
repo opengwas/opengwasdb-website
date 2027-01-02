@@ -33,8 +33,8 @@ nav:
 # facts come from the catalogue's store_archives table, never from here. Until
 # `live` is true the pages say downloading is coming soon. Set it once a user can
 # download a store with both tools below and the terms of use allow it, check that
-# `how` points at the instructions, and change "On your own machine" in
-# data/home.yaml to "Available now" (tone: now).
+# `how` points at the instructions, and change the status of "Downloads" in
+# data/home.yaml to "Running" (tone: now).
 downloads:
   live: false
   how:

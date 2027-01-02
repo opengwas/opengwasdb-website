@@ -10,6 +10,8 @@ lede: OpenGWAS collects published GWAS summary statistics, harmonises them, impu
 3. **Complete.** In most genome-wide stores, missing variants are imputed from a reference panel matched to the analysis's ancestry. Imputed values are always marked as imputed.
 4. **Release.** Each store is checked, then published with its own ID, such as `OGS-00009`. Each analysis has an ID within its store.
 
+[How it works](/how-it-works/) shows how fast the stores are to query, what imputation adds and how small they are.
+
 ## The catalogue
 
 The [Data](/data/) page lists every analysis in the current catalogue. You can search the list there or download it. Downloads of the stores themselves are coming later. [What's changing](/transition/) explains how it differs from the previous OpenGWAS.
