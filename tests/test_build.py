@@ -77,6 +77,17 @@ def test_home_page_associations_add_up_or_are_left_out(site, tmp_path):
     assert ('class="split"' in html) == bool(counts)
 
 
+def test_a_gwas_with_nothing_imputed_is_not_counted_as_imputed():
+    cat = Catalog.__new__(Catalog)
+    cat.db = sqlite3.connect(":memory:")
+    cat.db.row_factory = sqlite3.Row
+    cat.db.executescript("""create table stores (store_id, completion_state, association_coverage);
+        create table analyses (store_id, completion_n_imputed_total); create view listed_analyses as select * from analyses;
+        insert into stores values ('A', 'reference_completed', 'gwas'), ('B', 'observed_only', 'gwas'), ('C', 'reference_completed', 'cis');
+        insert into analyses values ('A', 7), ('A', 0), ('A', null), ('B', null), ('C', 7)""")
+    assert cat.totals() == {"analyses": 5, "stores": 3, "genome_wide": 4, "imputed": 2}
+
+
 def test_home_page_shows_the_associations(tmp_path, monkeypatch):
     monkeypatch.setattr(Catalog, "associations", lambda self: {"observed": 273_178_457_776, "imputed": 50_203_492_279})
     build(FIXTURE, tmp_path / "_site")

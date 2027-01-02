@@ -77,8 +77,8 @@ class Catalog:
                where l.access_posture = 'public'""")}
 
     def totals(self) -> dict:
-        """`imputed` counts the genome-wide Analyses with imputed associations. A catalogue that doesn't
-        say how many each has counts those in a completed Store."""
+        """`imputed` counts the genome-wide Analyses with imputed associations. One whose
+        total isn't recorded counts when its Store is a completed one."""
         counted = any(c["name"] == "completion_n_imputed_total" for c in self._rows("pragma table_info(analyses)"))
         r = self._rows(
             f"""select count(*) as analyses,
